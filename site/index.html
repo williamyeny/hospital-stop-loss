@@ -694,32 +694,6 @@
   .prose-col p:last-child {
     margin-bottom: 0;
   }
-  .stat-strip {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    margin: 34px 0;
-  }
-  .stat-card {
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
-    border-radius: 4px;
-    padding: 20px 22px;
-  }
-  .stat-num {
-    font-family: var(--sans);
-    font-size: clamp(22px, 2.4vw, 28px);
-    font-weight: 500;
-    line-height: 1.15;
-    color: var(--ink);
-    margin-bottom: 8px;
-    white-space: nowrap;
-  }
-  .stat-label {
-    font-size: 14px;
-    color: var(--ink-2);
-    line-height: 1.45;
-  }
   .callout {
     margin-top: 28px;
     padding: 18px 22px;
@@ -765,7 +739,6 @@
     .chart-layout { grid-template-columns: 1fr; }
     .parties-grid { grid-template-columns: 1fr; }
     .filter-row { grid-template-columns: 1fr 1fr; }
-    .stat-strip { grid-template-columns: 1fr; }
     .contract-trigger {
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 10px 14px;
@@ -1044,24 +1017,6 @@
         <p>
           To measure what is inside those notes nationwide, we downloaded and scanned <strong>5,314 unique hospital price files</strong> representing <strong>7,766 facilities</strong> across all 50 states and Washington, D.C. Across <strong>4.06 billion</strong> insurer rate rows, <strong>16.1%</strong> of stored notes contain actual pricing math that changes the bill.
         </p>
-      </div>
-
-      <div class="stat-strip">
-        <div class="stat-card">
-          <div class="stat-num">74.4%</div>
-          <div class="stat-label">of hospitals (3,952 of 5,314) publish no concrete stop-loss dollar trigger, including 576 that admit a stop-loss applies without naming the amount.</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num">39.4% vs. 14.6%</div>
-          <div class="stat-label">For-profit acute care hospitals publish concrete stop-loss triggers at 39.4%, compared with 33.0% at nonprofits and 14.6% at government hospitals.</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num">38 vs. 33</div>
-          <div class="stat-label">More hospitals (38) accidentally left Medicare's fake example insurers ("Platform Health Insurance") in their live files than used the contract-provisions column for real rules (33).</div>
-        </div>
-      </div>
-
-      <div class="prose-col">
         <div class="callout">
           <strong>What these numbers do and do not show:</strong> Public price files describe contracted payment rules, not individual patient bills. Most hospitals do not report how often a stop-loss clause is triggered in practice; when a hospital published its past median paid amount, we display it alongside the formula. People on standard ACA-compliant health plans are still protected by federal annual out-of-pocket limits for in-network care, so most of a large stop-loss spike is paid by the insurer or employer and shows up indirectly in premiums and deductibles.
         </div>

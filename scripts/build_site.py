@@ -1278,32 +1278,6 @@ def main() -> None:
   .prose-col p:last-child {{
     margin-bottom: 0;
   }}
-  .stat-strip {{
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    margin: 34px 0;
-  }}
-  .stat-card {{
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
-    border-radius: 4px;
-    padding: 20px 22px;
-  }}
-  .stat-num {{
-    font-family: var(--sans);
-    font-size: clamp(22px, 2.4vw, 28px);
-    font-weight: 500;
-    line-height: 1.15;
-    color: var(--ink);
-    margin-bottom: 8px;
-    white-space: nowrap;
-  }}
-  .stat-label {{
-    font-size: 14px;
-    color: var(--ink-2);
-    line-height: 1.45;
-  }}
   .callout {{
     margin-top: 28px;
     padding: 18px 22px;
@@ -1349,7 +1323,6 @@ def main() -> None:
     .chart-layout {{ grid-template-columns: 1fr; }}
     .parties-grid {{ grid-template-columns: 1fr; }}
     .filter-row {{ grid-template-columns: 1fr 1fr; }}
-    .stat-strip {{ grid-template-columns: 1fr; }}
     .contract-trigger {{
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 10px 14px;
@@ -1628,24 +1601,6 @@ def main() -> None:
         <p>
           To measure what is inside those notes nationwide, we downloaded and scanned <strong>{nc["unique_hospital_mrfs_parsed"]:,} unique hospital price files</strong> representing <strong>{nc["facilities_represented"]:,} facilities</strong> across all 50 states and Washington, D.C. Across <strong>4.06 billion</strong> insurer rate rows, <strong>{sv["occurrence_weighted_pct"]["executable_pricing_rule"]}%</strong> of stored notes contain actual pricing math that changes the bill.
         </p>
-      </div>
-
-      <div class="stat-strip">
-        <div class="stat-card">
-          <div class="stat-num">{nc["pct_hospitals_omitting_stoploss_threshold"]}%</div>
-          <div class="stat-label">of hospitals ({nc["hospitals_omitting_stoploss_threshold"]:,} of {nc["unique_hospital_mrfs_parsed"]:,}) publish no concrete stop-loss dollar trigger, including {nc["hospitals_vague_stoploss_only"]:,} that admit a stop-loss applies without naming the amount.</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num">{for_profit_pct}% vs. {govt_pct}%</div>
-          <div class="stat-label">For-profit acute care hospitals publish concrete stop-loss triggers at {for_profit_pct}%, compared with {nonprofit_pct}% at nonprofits and {govt_pct}% at government hospitals.</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num">{nc["hospitals_with_cms_placeholder_copy_paste"]} vs. {nc["hospitals_with_real_gcp"]}</div>
-          <div class="stat-label">More hospitals ({nc["hospitals_with_cms_placeholder_copy_paste"]}) accidentally left Medicare's fake example insurers ("Platform Health Insurance") in their live files than used the contract-provisions column for real rules ({nc["hospitals_with_real_gcp"]}).</div>
-        </div>
-      </div>
-
-      <div class="prose-col">
         <div class="callout">
           <strong>What these numbers do and do not show:</strong> Public price files describe contracted payment rules, not individual patient bills. Most hospitals do not report how often a stop-loss clause is triggered in practice; when a hospital published its past median paid amount, we display it alongside the formula. People on standard ACA-compliant health plans are still protected by federal annual out-of-pocket limits for in-network care, so most of a large stop-loss spike is paid by the insurer or employer and shows up indirectly in premiums and deductibles.
         </div>
