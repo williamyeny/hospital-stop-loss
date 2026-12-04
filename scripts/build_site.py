@@ -825,12 +825,6 @@ def main() -> None:
     touch-action: pan-y;
     cursor: ew-resize;
   }}
-  .chart-hint {{
-    font-family: var(--sans);
-    font-size: 11px;
-    color: var(--ink-3);
-    margin-top: 6px;
-  }}
 
   /* Readout + controls beside chart */
   .controls-col {{
@@ -1996,7 +1990,6 @@ def main() -> None:
       <div class="chart-layout">
         <div class="chart-frame">
           <svg class="chart-svg" role="img" aria-label="Interactive hospital price curve"></svg>
-          <div class="chart-hint">Drag the slider or click anywhere on the graph</div>
         </div>
         <div class="controls-col">
           <div class="readout-grid">
