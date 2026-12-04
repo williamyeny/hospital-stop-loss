@@ -528,16 +528,24 @@
     font-family: var(--sans);
     font-size: 14.5px;
     color: var(--ink);
-    background: var(--surface-soft);
+    background-color: var(--surface-soft);
     border: 1px solid var(--border-strong);
     border-radius: 4px;
     padding: 10px 12px;
     outline: none;
   }
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' stroke='%2352483E' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 34px !important;
+  }
   .field input:focus,
   .field select:focus {
     border-color: var(--accent);
-    background: var(--surface);
+    background-color: var(--surface);
   }
 
   .pill-bar {
@@ -599,10 +607,10 @@
     font-family: var(--sans);
     font-size: 13.5px;
     color: var(--ink);
-    background: var(--surface);
+    background-color: var(--surface);
     border: 1px solid var(--border-strong);
     border-radius: 4px;
-    padding: 5px 10px;
+    padding: 6px 34px 6px 12px;
   }
 
   /* Accordion rows inspired by AIWI's clean horizontal rules + circular + buttons */
@@ -695,17 +703,25 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-family: var(--sans);
-    font-size: 18px;
-    line-height: 1;
     color: var(--ink-2);
     flex-shrink: 0;
     transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .c-plus svg {
+    width: 12px;
+    height: 12px;
+    display: block;
+  }
+  .c-plus .v-bar {
+    transition: opacity 0.15s ease;
   }
   .contract-item.open .c-plus {
     background: var(--ink);
     color: var(--surface);
     border-color: var(--ink);
+  }
+  .contract-item.open .c-plus .v-bar {
+    opacity: 0;
   }
 
   .contract-detail {
@@ -737,10 +753,10 @@
     font-family: var(--sans);
     font-size: 14px;
     color: var(--ink);
-    background: var(--surface);
+    background-color: var(--surface);
     border: 1px solid var(--border-strong);
     border-radius: 4px;
-    padding: 7px 10px;
+    padding: 7px 34px 7px 12px;
     max-width: 100%;
   }
   .detail-foot {
@@ -1644,7 +1660,7 @@
               <div class="c-rule-short">${esc(r.rule_short)}</div>
               <span class="c-badge stop-loss">${esc(r.rule_label)}</span>
             </div>
-            <span class="c-plus" aria-hidden="true">${isOpen ? "−" : "+"}</span>
+            <span class="c-plus" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><line x1="2" y1="6" x2="10" y2="6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line class="v-bar" x1="6" y1="2" x2="6" y2="10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
           </button>
           <div class="contract-detail">
             <div class="detail-inner">
@@ -1672,7 +1688,6 @@
       const id = Number(item.dataset.id);
       const rec = RECORDS.find(x => x.id === id);
       const btn = item.querySelector(".contract-trigger");
-      const plus = item.querySelector(".c-plus");
       const widgetHost = item.querySelector(".detail-widget");
       const picker = item.querySelector("[data-proc-picker]");
       const wBtn = item.querySelector("[data-lookup-wording]");
@@ -1715,7 +1730,6 @@
         const nowOpen = !item.classList.contains("open");
         item.classList.toggle("open", nowOpen);
         btn.setAttribute("aria-expanded", nowOpen ? "true" : "false");
-        plus.textContent = nowOpen ? "−" : "+";
         if (nowOpen) {
           openIds.add(id);
           ensureMounted();
