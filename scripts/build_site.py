@@ -835,27 +835,23 @@ def main() -> None:
   .readout-grid {{
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    gap: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
   }}
   .readout-box {{
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 12px 14px;
-  }}
-  .readout-box.highlight {{
-    background: var(--accent-soft);
-    border-color: rgba(196, 72, 33, 0.35);
+    padding: 0;
   }}
   .readout-k {{
     font-size: 12.5px;
     color: var(--ink-3);
-    margin-bottom: 4px;
+    margin-bottom: 3px;
   }}
   .readout-v {{
     font-family: var(--sans);
-    font-size: 20px;
+    font-size: 24px;
     font-weight: 500;
+    line-height: 1.15;
     color: var(--ink);
     font-variant-numeric: tabular-nums;
   }}
@@ -1417,7 +1413,7 @@ def main() -> None:
           <div class="case-top">
             <div>
               <div class="case-name">Real example: {html_lib.escape(case_first_dollar["hospital"])}</div>
-              <div class="case-sub">{html_lib.escape(case_first_dollar["payer"])} · {html_lib.escape(case_first_dollar["procedure"])}</div>
+              <div class="case-sub">{html_lib.escape(case_first_dollar["payer"])} · {html_lib.escape(case_first_dollar["procedure"])} · Past median paid: ${int(round(case_first_dollar["median_allowed"])):,}</div>
             </div>
             <a class="case-source" href="{html_lib.escape(case_first_dollar["mrf_url"])}" target="_blank" rel="noopener noreferrer">Official price file ↗</a>
           </div>
@@ -1786,6 +1782,37 @@ def main() -> None:
     return pts;
   }}
 
+  function niceStep(span, targetTicks) {{
+    const raw = Math.max(span, 1) / Math.max(1, targetTicks);
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const norm = raw / mag;
+    const mult = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10;
+    return mult * mag;
+  }}
+
+  function buildXTicks(minX, maxX, isDay) {{
+    const span = maxX - minX;
+    if (span <= 0) return [minX];
+    if (isDay) {{
+      const step = span <= 5 ? 1 : span <= 10 ? 2 : span <= 16 ? 3 : Math.ceil(span / 5);
+      const out = [];
+      for (let d = minX; d <= maxX; d += step) out.push(d);
+      if (out[out.length - 1] !== maxX) {{
+        if (maxX - out[out.length - 1] < step * 0.55 && out.length > 1) out[out.length - 1] = maxX;
+        else out.push(maxX);
+      }}
+      return out;
+    }}
+    const step = niceStep(span, 3.5);
+    const first = Math.ceil(minX / step) * step;
+    const out = [];
+    for (let v = first; v <= maxX + step * 0.001; v += step) {{
+      out.push(Math.round(v));
+    }}
+    if (out.length < 2) return [minX, maxX];
+    return out;
+  }}
+
   function renderChartSVG(svgEl, cfg, spec, currentX, losVal, opts) {{
     const W = 560;
     const H = opts.compact ? 248 : 284;
@@ -1799,12 +1826,9 @@ def main() -> None:
     const pts = buildPolylinePoints(cfg, spec, losVal);
     let maxY = Math.max(cfg.base_rate * 1.4, ...pts.map(p => p[1]));
     if (opts.fixedMaxY) maxY = Math.max(maxY, opts.fixedMaxY);
-    if (opts.medianAllowed) maxY = Math.max(maxY, opts.medianAllowed * 1.15);
-    // Round maxY to a clean tick ceiling
-    const mag = Math.pow(10, Math.floor(Math.log10(Math.max(maxY, 1000))));
-    const norm = maxY / mag;
-    const niceMult = norm <= 1.2 ? 1.2 : norm <= 1.5 ? 1.5 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 3 ? 3 : norm <= 4 ? 4 : norm <= 5 ? 5 : norm <= 6 ? 6 : norm <= 8 ? 8 : 10;
-    const yTop = Math.ceil((niceMult * mag) / 1000) * 1000;
+
+    const yStep = niceStep(maxY, 3);
+    const yTop = Math.ceil(maxY / yStep) * yStep;
 
     const sx = (x) => padL + ((x - spec.minX) / Math.max(1, spec.maxX - spec.minX)) * plotW;
     const sy = (y) => padT + plotH - (y / Math.max(1, yTop)) * plotH;
@@ -1817,47 +1841,41 @@ def main() -> None:
     // Top-left Y-axis title (color-coded to the plotted payment line)
     parts.push(`<text x="${{padL}}" y="15" text-anchor="start" fill="${{strokeCol}}" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600">↑ Final negotiated price</text>`);
 
-    // Horizontal gridlines + Y ticks
-    const ySteps = 4;
-    for (let i = 0; i <= ySteps; i++) {{
-      const yVal = (yTop / ySteps) * i;
+    // Horizontal gridlines + clean Y ticks
+    for (let yVal = 0; yVal <= yTop + yStep * 0.001; yVal += yStep) {{
       const yPos = sy(yVal);
-      parts.push(`<line x1="${{padL}}" y1="${{yPos.toFixed(1)}}" x2="${{W - padR}}" y2="${{yPos.toFixed(1)}}" stroke="${{i === 0 ? "#241D18" : "#E8DEC8"}}" stroke-width="${{i === 0 ? 1.2 : 1}}"/>`);
-      parts.push(`<text x="${{padL - 9}}" y="${{(yPos + 4).toFixed(1)}}" text-anchor="end" fill="#7A6F62" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11">${{i === 0 ? "$0" : fmtShort(yVal)}}</text>`);
+      const isZero = yVal === 0;
+      parts.push(`<line x1="${{padL}}" y1="${{yPos.toFixed(1)}}" x2="${{W - padR}}" y2="${{yPos.toFixed(1)}}" stroke="${{isZero ? "#241D18" : "#EAE1CE"}}" stroke-width="${{isZero ? 1.2 : 1}}"/>`);
+      parts.push(`<text x="${{padL - 9}}" y="${{(yPos + 4).toFixed(1)}}" text-anchor="end" fill="#7A6F62" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11">${{isZero ? "$0" : fmtShort(yVal)}}</text>`);
     }}
 
-    // X ticks
-    const xTickCount = spec.isDayMode ? Math.min(5, spec.maxX - spec.minX) : 4;
-    for (let i = 0; i <= xTickCount; i++) {{
-      const xVal = spec.minX + ((spec.maxX - spec.minX) / Math.max(1, xTickCount)) * i;
+    // Clean X ticks drawn at exact coordinates
+    const xTicks = buildXTicks(spec.minX, spec.maxX, spec.isDayMode);
+    xTicks.forEach((xVal) => {{
       const xPos = sx(xVal);
       parts.push(`<line x1="${{xPos.toFixed(1)}}" y1="${{padT + plotH}}" x2="${{xPos.toFixed(1)}}" y2="${{padT + plotH + 5}}" stroke="#7A6F62" stroke-width="1"/>`);
       parts.push(`<text x="${{xPos.toFixed(1)}}" y="${{padT + plotH + 18}}" text-anchor="middle" fill="#7A6F62" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11">${{spec.fmtTickX(xVal)}}</text>`);
-    }}
+    }});
 
     // X-axis title
     parts.push(`<text x="${{(padL + plotW / 2).toFixed(1)}}" y="${{H - 6}}" text-anchor="middle" fill="#52483E" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500">${{esc(spec.xLabel)}}</text>`);
 
-    // Shaded trigger region
+    // Subtle shaded area showing the extra cost above the listed flat rate
+    if (cfg.mode !== "flat_only" && pts.length >= 2) {{
+      const baseClamped = Math.min(cfg.base_rate, yTop);
+      const areaTop = pts.map((p, idx) => `${{idx === 0 ? "M" : "L"}}${{sx(p[0]).toFixed(1)}},${{sy(Math.max(p[1], baseClamped)).toFixed(1)}}`).join(" ");
+      const areaClose = ` L${{sx(pts[pts.length - 1][0]).toFixed(1)}},${{sy(baseClamped).toFixed(1)}} L${{sx(pts[0][0]).toFixed(1)}},${{sy(baseClamped).toFixed(1)}} Z`;
+      parts.push(`<path d="${{areaTop + areaClose}}" fill="#C44821" opacity="0.10"/>`);
+    }}
+
+    // Single vertical threshold marker (only when applicable)
     if (spec.threshold != null && spec.threshold > spec.minX && spec.threshold < spec.maxX) {{
       const tx = sx(spec.threshold);
-      parts.push(`<rect x="${{tx.toFixed(1)}}" y="${{padT}}" width="${{(padL + plotW - tx).toFixed(1)}}" height="${{plotH}}" fill="#C44821" opacity="0.06"/>`);
-      parts.push(`<line x1="${{tx.toFixed(1)}}" y1="${{padT - 4}}" x2="${{tx.toFixed(1)}}" y2="${{padT + plotH}}" stroke="#C44821" stroke-width="1.25" stroke-dasharray="4 3" opacity="0.8"/>`);
+      parts.push(`<line x1="${{tx.toFixed(1)}}" y1="${{padT - 4}}" x2="${{tx.toFixed(1)}}" y2="${{padT + plotH}}" stroke="#C44821" stroke-width="1.25" stroke-dasharray="4 3" opacity="0.75"/>`);
       const labelAnchor = tx > padL + plotW * 0.68 ? "end" : (tx < padL + plotW * 0.22 ? "start" : "middle");
       const thrText = spec.isDayMode ? ("After Day " + spec.threshold) : ("Threshold: " + fmtMoney(spec.threshold));
       parts.push(`<text x="${{tx.toFixed(1)}}" y="${{padT - 10}}" text-anchor="${{labelAnchor}}" fill="#A43817" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="500">${{thrText}}</text>`);
     }}
-
-    // Optional historical median payout marker
-    if (opts.medianAllowed && opts.medianAllowed <= yTop) {{
-      const my = sy(opts.medianAllowed);
-      parts.push(`<line x1="${{padL}}" y1="${{my.toFixed(1)}}" x2="${{W - padR}}" y2="${{my.toFixed(1)}}" stroke="#235B3F" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.85"/>`);
-      parts.push(`<text x="${{padL + 6}}" y="${{(my - 6).toFixed(1)}}" text-anchor="start" fill="#235B3F" stroke="#FFFBF3" stroke-width="4" paint-order="stroke" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="500">Past median paid: ${{fmtMoney(opts.medianAllowed)}}</text>`);
-    }}
-
-    // Flat base reference dashed line when price exceeds base
-    const baseY = sy(cfg.base_rate);
-    parts.push(`<line x1="${{padL}}" y1="${{baseY.toFixed(1)}}" x2="${{W - padR}}" y2="${{baseY.toFixed(1)}}" stroke="#7A6F62" stroke-width="1" stroke-dasharray="2 3" opacity="0.55"/>`);
 
     // Main pricing curve
     const dAttr = pts.map((p, idx) => `${{idx === 0 ? "M" : "L"}}${{sx(p[0]).toFixed(1)}},${{sy(p[1]).toFixed(1)}}`).join(" ");
@@ -1867,10 +1885,10 @@ def main() -> None:
     const curYVal = evalContract(cfg, currentX, losVal);
     const cx = sx(currentX);
     const cy = sy(curYVal);
-    parts.push(`<line x1="${{cx.toFixed(1)}}" y1="${{cy.toFixed(1)}}" x2="${{cx.toFixed(1)}}" y2="${{padT + plotH}}" stroke="#241D18" stroke-width="1" stroke-dasharray="2 2" opacity="0.45"/>`);
+    parts.push(`<line x1="${{cx.toFixed(1)}}" y1="${{cy.toFixed(1)}}" x2="${{cx.toFixed(1)}}" y2="${{padT + plotH}}" stroke="#241D18" stroke-width="1" stroke-dasharray="2 2" opacity="0.4"/>`);
     parts.push(`<circle cx="${{cx.toFixed(1)}}" cy="${{cy.toFixed(1)}}" r="6" fill="${{strokeCol}}" stroke="#FFFBF3" stroke-width="2.2"/>`);
 
-    // Floating value pill near active point (avoid colliding with top edge or median label)
+    // Floating value pill near active point
     const pillText = fmtMoney(curYVal);
     const pillW = pillText.length * 7.6 + 16;
     const pillH = 22;
@@ -1878,9 +1896,7 @@ def main() -> None:
     if (pillX < padL + 4) pillX = padL + 4;
     if (pillX + pillW > W - padR - 4) pillX = W - padR - 4 - pillW;
     let pillY = cy - pillH - 10;
-    const medianY = opts.medianAllowed && opts.medianAllowed <= yTop ? sy(opts.medianAllowed) : null;
-    const hitsMedian = medianY != null && pillY < medianY + 4 && pillY + pillH > medianY - 18 && pillX < padL + 200;
-    if (pillY < padT + 2 || hitsMedian) pillY = cy + 12;
+    if (pillY < padT + 2) pillY = cy + 12;
     if (pillY + pillH > padT + plotH - 2) pillY = cy - pillH - 10;
     parts.push(`<rect x="${{pillX.toFixed(1)}}" y="${{pillY.toFixed(1)}}" width="${{pillW.toFixed(1)}}" height="${{pillH}}" rx="3" fill="#241D18"/>`);
     parts.push(`<text x="${{(pillX + pillW / 2).toFixed(1)}}" y="${{(pillY + 15).toFixed(1)}}" text-anchor="middle" fill="#FFFBF3" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="500">${{pillText}}</text>`);
