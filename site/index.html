@@ -10,15 +10,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #F8F2E4;
-    --bg-band: #F2E2C2;
-    --surface: #FFFBF3;
-    --surface-muted: #EFE4CC;
+    --bg: #FFFFFF;
+    --bg-band: #F5EBD7;
+    --surface: #FFFFFF;
+    --surface-soft: #FAF7F1;
+    --surface-muted: #F5EFE3;
     --ink: #241D18;
     --ink-2: #52483E;
     --ink-3: #7A6F62;
-    --border: #DDD0B6;
-    --border-strong: rgba(36, 29, 24, 0.28);
+    --border: #E5DED0;
+    --border-strong: rgba(36, 29, 24, 0.22);
     --accent: #C44821;
     --accent-hover: #A43817;
     --accent-soft: #F9E6DC;
@@ -234,7 +235,7 @@
   }
   .wording-drawer {
     padding: 14px 24px;
-    background: var(--bg);
+    background: var(--surface-soft);
     border-bottom: 1px solid var(--border);
     font-size: 13.5px;
     line-height: 1.55;
@@ -395,7 +396,7 @@
   }
   .fv-panel.is-dim {
     opacity: 0.42;
-    background: var(--bg);
+    background: var(--surface-soft);
     border-color: var(--border);
   }
   .fv-panel.fv-under.is-active {
@@ -435,8 +436,7 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
-    padding-top: 12px;
-    border-top: 1px solid var(--border);
+    padding-top: 2px;
   }
   .fv-foot-label {
     font-size: 12.5px;
@@ -486,21 +486,10 @@
     line-height: 1.25;
   }
   .party-verdict {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
     font-size: 13px;
     font-weight: 500;
     margin: 4px 0 10px;
     line-height: 1.3;
-  }
-  .party-verdict::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
-    flex-shrink: 0;
   }
   .verdict-win { color: var(--win-ink); }
   .verdict-mid { color: var(--mid-ink); }
@@ -539,7 +528,7 @@
     font-family: var(--sans);
     font-size: 14.5px;
     color: var(--ink);
-    background: var(--bg);
+    background: var(--surface-soft);
     border: 1px solid var(--border-strong);
     border-radius: 4px;
     padding: 10px 12px;
@@ -569,7 +558,7 @@
     padding: 6px 12px;
     border-radius: 4px;
     border: 1px solid var(--border-strong);
-    background: var(--bg);
+    background: var(--surface-soft);
     color: var(--ink-2);
     cursor: pointer;
     transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
@@ -722,7 +711,7 @@
   .contract-detail {
     display: none;
     padding: 4px 20px 22px;
-    background: var(--bg);
+    background: var(--surface-soft);
     border-top: 1px solid var(--border);
   }
   .contract-item.open .contract-detail {
