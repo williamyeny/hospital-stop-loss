@@ -921,27 +921,6 @@ def main() -> None:
     cursor: pointer;
   }}
 
-  .day-pills {{
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }}
-  .day-pill {{
-    font-family: var(--sans);
-    font-size: 12px;
-    padding: 5px 10px;
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
-    color: var(--ink-2);
-    border-radius: 4px;
-    cursor: pointer;
-  }}
-  .day-pill.active {{
-    background: var(--ink);
-    color: var(--surface);
-    border-color: var(--ink);
-  }}
-
   .raw-toggle {{
     margin-top: 18px;
     padding-top: 14px;
@@ -1960,17 +1939,13 @@ def main() -> None:
     let currentX = opts.initialX != null ? opts.initialX : spec.defaultX;
     let losVal = cfg.default_los || 5;
     const showDays = cfg.mode === "charges_and_los";
-
-    const dayChoices = [3, 5, 7, 10];
     const dayHtml = showDays ? `
       <div class="slider-group">
         <div class="slider-header">
           <span>Length of stay</span>
-          <span class="slider-val" data-los-label>${{losVal}} days</span>
+          <span class="slider-val" data-los-label>${{losVal}} ${{losVal === 1 ? "day" : "days"}}</span>
         </div>
-        <div class="day-pills">
-          ${{dayChoices.map(d => `<button type="button" class="day-pill${{d === losVal ? " active" : ""}}" data-day="${{d}}">${{d}} days</button>`).join("")}}
-        </div>
+        <input type="range" data-los-range min="1" max="14" step="1" value="${{losVal}}">
       </div>
     ` : "";
 
@@ -2007,7 +1982,7 @@ def main() -> None:
               <span>${{esc(spec.sliderLabel)}}</span>
               <span class="slider-val" data-x-label>—</span>
             </div>
-            <input type="range" min="${{spec.minX}}" max="${{spec.maxX}}" step="${{spec.step}}" value="${{currentX}}">
+            <input type="range" data-x-range min="${{spec.minX}}" max="${{spec.maxX}}" step="${{spec.step}}" value="${{currentX}}">
           </div>
           ${{dayHtml}}
           ${{showNote ? '<div class="readout-note" data-status-note></div>' : ''}}
@@ -2017,7 +1992,8 @@ def main() -> None:
     `;
 
     const svgEl = container.querySelector(".chart-svg");
-    const rangeEl = container.querySelector('input[type="range"]');
+    const rangeEl = container.querySelector("[data-x-range]");
+    const losRangeEl = container.querySelector("[data-los-range]");
     const xLabelEl = container.querySelector("[data-x-label]");
     const paidValEl = container.querySelector("[data-paid-val]");
     const paidBoxEl = container.querySelector("[data-paid-box]");
@@ -2048,7 +2024,11 @@ def main() -> None:
         }}
       }} else if (cfg.mode === "charges_and_los") {{
         if (currentX >= cfg.threshold) {{
-          noteEl.textContent = `Threshold reached: the flat rate is replaced by ${{losVal}} days × ${{fmtMoney(cfg.per_diem_rate)}}/day = ${{fmtMoney(price)}} (+${{fmtMoney(diff)}} above the listed rate).`;
+          const dayWord = losVal === 1 ? "day" : "days";
+          const diffStr = diff >= 0
+            ? `+${{fmtMoney(diff)}} above the listed rate`
+            : `${{fmtMoney(Math.abs(diff))}} below the listed rate`;
+          noteEl.textContent = `Threshold reached: the flat rate is replaced by ${{losVal}} ${{dayWord}} × ${{fmtMoney(cfg.per_diem_rate)}}/day = ${{fmtMoney(price)}} (${{diffStr}}).`;
         }} else {{
           noteEl.textContent = `Under the ${{fmtMoney(cfg.threshold)}} trigger, so the ${{fmtMoney(cfg.base_rate)}} flat rate applies regardless of stay length.`;
         }}
@@ -2074,14 +2054,11 @@ def main() -> None:
       update();
     }});
 
-    if (showDays) {{
-      container.querySelectorAll(".day-pill").forEach(btn => {{
-        btn.addEventListener("click", () => {{
-          losVal = Number(btn.dataset.day);
-          if (losLabelEl) losLabelEl.textContent = losVal + " days";
-          container.querySelectorAll(".day-pill").forEach(b => b.classList.toggle("active", b === btn));
-          update();
-        }});
+    if (losRangeEl) {{
+      losRangeEl.addEventListener("input", () => {{
+        losVal = Number(losRangeEl.value);
+        if (losLabelEl) losLabelEl.textContent = losVal + (losVal === 1 ? " day" : " days");
+        update();
       }});
     }}
 
@@ -2156,7 +2133,7 @@ def main() -> None:
     document.getElementById("widget-daily"),
     FEATURED.daily_switch.cfg,
     {{
-      fixedMaxY: 60000,
+      fixedMaxY: 80000,
       verbatim: FEATURED.daily_switch.verbatim,
       mrfField: FEATURED.daily_switch.mrf_field,
     }}
@@ -2347,6 +2324,7 @@ def main() -> None:
           widgetHost.dataset.mounted = "1";
           mountInteractiveWidget(widgetHost, rec.cfg, {{
             compact: true,
+            fixedMaxY: rec.cfg.mode === "charges_and_los" ? Math.max(rec.cfg.base_rate * 1.4, 14 * rec.cfg.per_diem_rate) : null,
             medianAllowed: rec.corroborated ? rec.median_allowed : null,
             verbatim: rec.verbatim,
             mrfField: rec.mrf_field,
