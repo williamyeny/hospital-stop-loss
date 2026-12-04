@@ -1860,14 +1860,6 @@ def main() -> None:
     // X-axis title
     parts.push(`<text x="${{(padL + plotW / 2).toFixed(1)}}" y="${{H - 6}}" text-anchor="middle" fill="#52483E" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500">${{esc(spec.xLabel)}}</text>`);
 
-    // Subtle shaded area showing the extra cost above the listed flat rate
-    if (cfg.mode !== "flat_only" && pts.length >= 2) {{
-      const baseClamped = Math.min(cfg.base_rate, yTop);
-      const areaTop = pts.map((p, idx) => `${{idx === 0 ? "M" : "L"}}${{sx(p[0]).toFixed(1)}},${{sy(Math.max(p[1], baseClamped)).toFixed(1)}}`).join(" ");
-      const areaClose = ` L${{sx(pts[pts.length - 1][0]).toFixed(1)}},${{sy(baseClamped).toFixed(1)}} L${{sx(pts[0][0]).toFixed(1)}},${{sy(baseClamped).toFixed(1)}} Z`;
-      parts.push(`<path d="${{areaTop + areaClose}}" fill="#C44821" opacity="0.10"/>`);
-    }}
-
     // Single vertical threshold marker (only when applicable)
     if (spec.threshold != null && spec.threshold > spec.minX && spec.threshold < spec.maxX) {{
       const tx = sx(spec.threshold);
