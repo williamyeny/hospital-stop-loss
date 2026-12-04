@@ -1714,7 +1714,7 @@ def main() -> None:
         <div class="parties-ledger">
           <div class="party-col">
             <div class="party-name">Hospital</div>
-            <div class="party-verdict verdict-mid">Protected, no windfall</div>
+            <div class="party-verdict verdict-mid">Protected, no spike</div>
             <p>Gets financial relief on extreme cases without receiving a sudden payout for barely crossing the threshold.</p>
           </div>
           <div class="party-col">
