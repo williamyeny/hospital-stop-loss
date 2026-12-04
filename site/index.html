@@ -272,67 +272,21 @@
     padding: 24px;
   }
 
-  .chart-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(250px, 0.95fr);
-    gap: 28px;
-    align-items: center;
-  }
-
-  .chart-frame {
-    width: 100%;
-    position: relative;
-  }
-  .chart-svg {
-    width: 100%;
-    height: auto;
-    display: block;
-    user-select: none;
-    touch-action: pan-y;
-    cursor: ew-resize;
-  }
-
-  /* Readout + controls beside chart */
-  .controls-col {
+  /* Interactive formula visualizer */
+  .fv-wrap {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 22px;
   }
-  .readout-grid {
+  .fv-sliders {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 18px;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--border);
   }
-  .readout-box {
-    padding: 0;
+  .fv-sliders.has-two {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 24px;
   }
-  .readout-k {
-    font-size: 12.5px;
-    color: var(--ink-3);
-    margin-bottom: 3px;
-  }
-  .readout-v {
-    font-family: var(--sans);
-    font-size: 24px;
-    font-weight: 500;
-    line-height: 1.15;
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-  }
-  .readout-box.highlight .readout-v {
-    color: var(--accent);
-  }
-  .readout-note {
-    font-size: 13px;
-    color: var(--ink-2);
-    line-height: 1.5;
-    padding: 10px 12px;
-    background: var(--bg);
-    border-left: 3px solid var(--accent);
-  }
-
   .slider-group {
     display: flex;
     flex-direction: column;
@@ -342,17 +296,58 @@
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 8px;
-    font-size: 13px;
+    gap: 10px;
+    font-size: 14px;
     color: var(--ink-2);
   }
   .slider-val {
     font-family: var(--sans);
-    font-size: 14px;
-    font-weight: 500;
+    font-size: 16px;
+    font-weight: 600;
     color: var(--ink);
   }
+  .slider-track-wrap {
+    position: relative;
+    height: 22px;
+    display: flex;
+    align-items: center;
+  }
+  .slider-thr-tick {
+    position: absolute;
+    top: 50%;
+    width: 2px;
+    height: 18px;
+    background: var(--accent);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    border-radius: 1px;
+    opacity: 0.85;
+  }
+  .slider-scale {
+    position: relative;
+    height: 18px;
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-top: 2px;
+  }
+  .slider-scale-min {
+    position: absolute;
+    left: 0;
+  }
+  .slider-scale-max {
+    position: absolute;
+    right: 0;
+  }
+  .slider-scale-thr {
+    position: absolute;
+    transform: translateX(-50%);
+    color: var(--accent);
+    font-weight: 500;
+    white-space: nowrap;
+  }
   input[type="range"] {
+    position: relative;
+    z-index: 2;
     -webkit-appearance: none;
     appearance: none;
     width: 100%;
@@ -361,6 +356,7 @@
     border: 1px solid var(--border);
     border-radius: 999px;
     outline: none;
+    margin: 0;
   }
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
@@ -368,19 +364,111 @@
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    background: var(--accent);
+    background: var(--ink);
     border: 2px solid var(--surface);
     box-shadow: 0 1px 3px rgba(36, 29, 24, 0.35);
     cursor: pointer;
+    transition: background-color 0.15s ease;
   }
   input[type="range"]::-moz-range-thumb {
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    background: var(--accent);
+    background: var(--ink);
     border: 2px solid var(--surface);
     box-shadow: 0 1px 3px rgba(36, 29, 24, 0.35);
     cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  input[type="range"].over-thr::-webkit-slider-thumb { background: var(--accent); }
+  input[type="range"].over-thr::-moz-range-thumb { background: var(--accent); }
+
+  .fv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .fv-grid.single {
+    grid-template-columns: 1fr;
+  }
+  .fv-panel {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    transition: opacity 0.1s ease, border-color 0.1s ease, background-color 0.1s ease;
+  }
+  .fv-panel.is-dim {
+    opacity: 0.42;
+    background: var(--bg);
+    border-color: var(--border);
+  }
+  .fv-panel.fv-under.is-active {
+    border-color: var(--ink);
+    background: var(--surface);
+  }
+  .fv-panel.fv-over.is-active {
+    border-color: var(--accent);
+    background: #FDF5EF;
+  }
+  .fv-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .fv-panel.fv-over.is-active .fv-head {
+    color: var(--accent);
+  }
+  .fv-expr {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .fv-var {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .fv-panel.fv-over.is-active .fv-var {
+    color: var(--accent);
+  }
+  .fv-foot {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .fv-foot-label {
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .fv-total-wrap {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .fv-total {
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+  .fv-panel.fv-over.is-active .fv-total {
+    color: var(--accent);
+  }
+  .fv-delta {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
   }
 
   /* Party outcomes (Hospital / Insurer / Patient) */
@@ -745,7 +833,7 @@
   }
 
   @media (max-width: 740px) {
-    .chart-layout { grid-template-columns: 1fr; }
+    .fv-grid, .fv-sliders.has-two { grid-template-columns: 1fr; }
     .parties-grid { grid-template-columns: 1fr; }
     .filter-row { grid-template-columns: 1fr 1fr; }
     .contract-trigger {
@@ -760,7 +848,6 @@
     .hero { padding: 52px 0 48px; }
     section { padding: 60px 0; }
     .filter-row { grid-template-columns: 1fr; }
-    .readout-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -1157,350 +1244,168 @@
       .replace(/"/g, "&quot;");
   }
 
-  function evalContract(cfg, val, losOverride) {
-    const m = cfg.mode;
-    const base = Number(cfg.base_rate || 0);
-    let price = base;
-    if (m === "flat_only") {
-      price = base;
-    } else if (m === "charges_first_dollar") {
-      price = val > cfg.threshold ? (cfg.pct / 100) * val : base;
-    } else if (m === "charges_excess") {
-      price = val > cfg.threshold ? base + (cfg.pct / 100) * (val - cfg.threshold) : base;
-    } else if (m === "charges_and_los") {
-      const days = losOverride != null ? losOverride : (cfg.default_los || 5);
-      price = val >= cfg.threshold ? days * cfg.per_diem_rate : base;
-    } else if (m === "los_per_diem") {
-      const extra = Math.max(0, val - (cfg.included_days || 1));
-      price = base + extra * cfg.per_diem_rate;
-    } else if (m === "tiered_los") {
-      const tiers = cfg.tiers || [];
-      let sum = 0;
-      const days = Math.max(1, Math.round(val));
-      for (let d = 1; d <= days; d++) {
-        let rate = tiers.length ? tiers[tiers.length - 1].rate_dollars : base;
-        for (let i = 0; i < tiers.length; i++) {
-          const t = tiers[i];
-          const ed = t.end_day == null ? 9999 : t.end_day;
-          if (d >= t.start_day && d <= ed) {
-            rate = t.rate_dollars;
-            break;
-          }
-        }
-        sum += rate;
-      }
-      price = sum;
-    } else if (m === "implant_carveout") {
-      const thr = Number(cfg.threshold || 0);
-      if (cfg.excess_only !== false) {
-        price = base + (cfg.pct / 100) * Math.max(0, val - thr);
-      } else {
-        price = base + (val > thr ? (cfg.pct / 100) * val : 0);
-      }
-    }
-    if (cfg.max_cap != null) {
-      price = Math.min(price, cfg.max_cap);
-    }
-    return price;
-  }
-
-  function getAxisSpec(cfg) {
-    const m = cfg.mode;
-    if (m === "flat_only" || m === "charges_first_dollar" || m === "charges_excess" || m === "charges_and_los") {
-      const minX = cfg.min_charges;
-      const maxX = cfg.max_charges;
-      const step = maxX - minX > 600000 ? 10000 : (maxX - minX > 200000 ? 5000 : 1000);
-      return {
-        xLabel: "Hospital sticker price →",
-        sliderLabel: "Hospital sticker price",
-        minX,
-        maxX,
-        step,
-        defaultX: cfg.default_charges,
-        fmtX: fmtMoney,
-        fmtTickX: fmtShort,
-        threshold: m === "flat_only" ? null : cfg.threshold,
-        isDayMode: false,
-      };
-    }
-    if (m === "implant_carveout") {
-      return {
-        xLabel: "Surgical implant charges →",
-        sliderLabel: "Implant charges",
-        minX: cfg.min_implant || 0,
-        maxX: cfg.max_implant || 60000,
-        step: 1000,
-        defaultX: cfg.default_implant || 18000,
-        fmtX: fmtMoney,
-        fmtTickX: fmtShort,
-        threshold: cfg.threshold > 0 ? cfg.threshold : null,
-        isDayMode: false,
-      };
-    }
-    const minD = cfg.min_los || 1;
-    const maxD = cfg.max_los || 15;
-    let thrDay = null;
-    if (m === "los_per_diem") thrDay = cfg.included_days || 1;
-    if (m === "tiered_los" && cfg.tiers && cfg.tiers.length >= 2) thrDay = cfg.tiers[1].start_day;
-    return {
-      xLabel: "Length of stay (days) →",
-      sliderLabel: "Length of stay",
-      minX: minD,
-      maxX: maxD,
-      step: 1,
-      defaultX: cfg.default_los || Math.min(maxD, (thrDay || 3) + 3),
-      fmtX: (v) => Math.round(v) + (Math.round(v) === 1 ? " day" : " days"),
-      fmtTickX: (v) => "Day " + Math.round(v),
-      threshold: thrDay,
-      isDayMode: true,
-    };
-  }
-
-  function buildPolylinePoints(cfg, spec, losVal) {
-    const pts = [];
-    const m = cfg.mode;
-    if (spec.isDayMode) {
-      for (let d = spec.minX; d <= spec.maxX; d++) {
-        pts.push([d, evalContract(cfg, d, losVal)]);
-      }
-      return pts;
-    }
-    const thr = spec.threshold;
-    const minX = spec.minX;
-    const maxX = spec.maxX;
-    pts.push([minX, evalContract(cfg, minX, losVal)]);
-    if (thr != null && thr > minX && thr < maxX) {
-      if (m === "charges_first_dollar") {
-        pts.push([thr, cfg.base_rate]);
-        pts.push([thr, (cfg.pct / 100) * thr]);
-      } else if (m === "charges_and_los") {
-        pts.push([thr, cfg.base_rate]);
-        pts.push([thr, (losVal || cfg.default_los || 5) * cfg.per_diem_rate]);
-      } else {
-        pts.push([thr, evalContract(cfg, thr, losVal)]);
-      }
-    }
-    pts.push([maxX, evalContract(cfg, maxX, losVal)]);
-    return pts;
-  }
-
-  function niceStep(span, targetTicks) {
-    const raw = Math.max(span, 1) / Math.max(1, targetTicks);
-    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
-    const norm = raw / mag;
-    const mult = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10;
-    return mult * mag;
-  }
-
-  function buildXTicks(minX, maxX, isDay) {
-    const span = maxX - minX;
-    if (span <= 0) return [minX];
-    if (isDay) {
-      const step = span <= 5 ? 1 : span <= 10 ? 2 : span <= 16 ? 3 : Math.ceil(span / 5);
-      const out = [];
-      for (let d = minX; d <= maxX; d += step) out.push(d);
-      if (out[out.length - 1] !== maxX) {
-        if (maxX - out[out.length - 1] < step * 0.55 && out.length > 1) out[out.length - 1] = maxX;
-        else out.push(maxX);
-      }
-      return out;
-    }
-    const step = niceStep(span, 3.5);
-    const first = Math.ceil(minX / step) * step;
-    const out = [];
-    for (let v = first; v <= maxX + step * 0.001; v += step) {
-      out.push(Math.round(v));
-    }
-    if (out.length < 2) return [minX, maxX];
-    return out;
-  }
-
-  function renderChartSVG(svgEl, cfg, spec, currentX, losVal, opts) {
-    const W = 560;
-    const H = opts.compact ? 248 : 284;
-    const padL = 62;
-    const padR = 20;
-    const padT = 46;
-    const padB = 46;
-    const plotW = W - padL - padR;
-    const plotH = H - padT - padB;
-
-    const pts = buildPolylinePoints(cfg, spec, losVal);
-    let maxY = Math.max(cfg.base_rate * 1.4, ...pts.map(p => p[1]));
-    if (opts.fixedMaxY) maxY = Math.max(maxY, opts.fixedMaxY);
-
-    const yStep = niceStep(maxY, 3);
-    const yTop = Math.ceil(maxY / yStep) * yStep;
-
-    const sx = (x) => padL + ((x - spec.minX) / Math.max(1, spec.maxX - spec.minX)) * plotW;
-    const sy = (y) => padT + plotH - (y / Math.max(1, yTop)) * plotH;
-
-    const strokeCol = cfg.mode === "flat_only" ? "#235B3F" : "#C44821";
-    let parts = [];
-    // Plot background
-    parts.push(`<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#FFFBF3"/>`);
-
-    // Top-left Y-axis title (flush left with chart frame, color-coded to the plotted payment line)
-    parts.push(`<text x="2" y="15" text-anchor="start" fill="${strokeCol}" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600">↑ Patient and insurer pay</text>`);
-
-    // Horizontal gridlines + clean Y ticks
-    for (let yVal = 0; yVal <= yTop + yStep * 0.001; yVal += yStep) {
-      const yPos = sy(yVal);
-      const isZero = yVal === 0;
-      parts.push(`<line x1="${padL}" y1="${yPos.toFixed(1)}" x2="${W - padR}" y2="${yPos.toFixed(1)}" stroke="${isZero ? "#241D18" : "#EAE1CE"}" stroke-width="${isZero ? 1.2 : 1}"/>`);
-      parts.push(`<text x="${padL - 9}" y="${(yPos + 4).toFixed(1)}" text-anchor="end" fill="#7A6F62" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11">${isZero ? "$0" : fmtShort(yVal)}</text>`);
-    }
-
-    // Clean X ticks drawn at exact coordinates
-    const xTicks = buildXTicks(spec.minX, spec.maxX, spec.isDayMode);
-    xTicks.forEach((xVal) => {
-      const xPos = sx(xVal);
-      parts.push(`<line x1="${xPos.toFixed(1)}" y1="${padT + plotH}" x2="${xPos.toFixed(1)}" y2="${padT + plotH + 5}" stroke="#7A6F62" stroke-width="1"/>`);
-      parts.push(`<text x="${xPos.toFixed(1)}" y="${padT + plotH + 18}" text-anchor="middle" fill="#7A6F62" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11">${spec.fmtTickX(xVal)}</text>`);
-    });
-
-    // X-axis title
-    parts.push(`<text x="${(padL + plotW / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#52483E" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500">${esc(spec.xLabel)}</text>`);
-
-    // Single vertical threshold marker (only when applicable)
-    if (spec.threshold != null && spec.threshold > spec.minX && spec.threshold < spec.maxX) {
-      const tx = sx(spec.threshold);
-      parts.push(`<line x1="${tx.toFixed(1)}" y1="${padT - 4}" x2="${tx.toFixed(1)}" y2="${padT + plotH}" stroke="#C44821" stroke-width="1.25" stroke-dasharray="4 3" opacity="0.75"/>`);
-      const labelAnchor = tx > padL + plotW * 0.68 ? "end" : (tx < padL + plotW * 0.22 ? "start" : "middle");
-      const thrText = spec.isDayMode ? ("After Day " + spec.threshold) : ("Threshold: " + fmtMoney(spec.threshold));
-      parts.push(`<text x="${tx.toFixed(1)}" y="${padT - 10}" text-anchor="${labelAnchor}" fill="#A43817" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="500">${thrText}</text>`);
-    }
-
-    // Main pricing curve
-    const dAttr = pts.map((p, idx) => `${idx === 0 ? "M" : "L"}${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join(" ");
-    parts.push(`<path d="${dAttr}" fill="none" stroke="${strokeCol}" stroke-width="2.75" stroke-linejoin="round" stroke-linecap="round"/>`);
-
-    // Current interactive marker
-    const curYVal = evalContract(cfg, currentX, losVal);
-    const cx = sx(currentX);
-    const cy = sy(curYVal);
-    parts.push(`<line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${padT + plotH}" stroke="#241D18" stroke-width="1" stroke-dasharray="2 2" opacity="0.4"/>`);
-    parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6" fill="${strokeCol}" stroke="#FFFBF3" stroke-width="2.2"/>`);
-
-    // Floating value pill near active point
-    const pillText = fmtMoney(curYVal);
-    const pillW = pillText.length * 7.6 + 16;
-    const pillH = 22;
-    let pillX = cx - pillW / 2;
-    if (pillX < padL + 4) pillX = padL + 4;
-    if (pillX + pillW > W - padR - 4) pillX = W - padR - 4 - pillW;
-    let pillY = cy - pillH - 10;
-    if (pillY < padT + 2) pillY = cy + 12;
-    if (pillY + pillH > padT + plotH - 2) pillY = cy - pillH - 10;
-    parts.push(`<rect x="${pillX.toFixed(1)}" y="${pillY.toFixed(1)}" width="${pillW.toFixed(1)}" height="${pillH}" rx="3" fill="#241D18"/>`);
-    parts.push(`<text x="${(pillX + pillW / 2).toFixed(1)}" y="${(pillY + 15).toFixed(1)}" text-anchor="middle" fill="#FFFBF3" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="500">${pillText}</text>`);
-
-    svgEl.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    svgEl.innerHTML = parts.join("");
+  function defaultBelowThreshold(minC, thr, step) {
+    let target = Math.floor((thr * 0.78) / step) * step;
+    if (target >= thr) target = Math.max(minC, thr - step);
+    if (target < minC) target = minC;
+    return target;
   }
 
   function mountInteractiveWidget(container, cfg, opts) {
-    const spec = getAxisSpec(cfg);
-    let currentX = opts.initialX != null ? opts.initialX : spec.defaultX;
+    const m = cfg.mode;
+    const base = Number(cfg.base_rate || 0);
+    const minX = cfg.min_charges;
+    const maxX = cfg.max_charges;
+    const step = maxX - minX > 600000 ? 10000 : (maxX - minX > 200000 ? 5000 : 1000);
+    const thr = m === "flat_only" ? null : Number(cfg.threshold);
+    let currentX = opts && opts.initialX != null
+      ? opts.initialX
+      : (thr != null ? defaultBelowThreshold(minX, thr, step) : cfg.default_charges);
     let losVal = cfg.default_los || 5;
-    const showDays = cfg.mode === "charges_and_los";
+    const showDays = m === "charges_and_los";
+
+    const thrPct = thr != null ? Math.max(0, Math.min(100, ((thr - minX) / Math.max(1, maxX - minX)) * 100)) : null;
+    const hideMin = thrPct != null && thrPct < 18;
+    const hideMax = thrPct != null && thrPct > 82;
+
     const dayHtml = showDays ? `
       <div class="slider-group">
         <div class="slider-header">
           <span>Length of stay</span>
           <span class="slider-val" data-los-label>${losVal} ${losVal === 1 ? "day" : "days"}</span>
         </div>
-        <input type="range" data-los-range min="1" max="14" step="1" value="${losVal}">
+        <div class="slider-track-wrap">
+          <input type="range" data-los-range min="1" max="14" step="1" value="${losVal}">
+        </div>
+        <div class="slider-scale">
+          <span class="slider-scale-min">1 day</span>
+          <span class="slider-scale-max">14 days</span>
+        </div>
       </div>
     ` : "";
 
-    const showNote = cfg.mode !== "flat_only";
-
-    container.innerHTML = `
-      <div class="chart-layout">
-        <div class="chart-frame">
-          <svg class="chart-svg" role="img" aria-label="Interactive hospital price curve"></svg>
+    const panelsHtml = m === "flat_only" ? `
+      <div class="fv-grid single">
+        <div class="fv-panel fv-under is-active">
+          <div class="fv-head"><span>Any sticker price</span></div>
+          <div class="fv-expr">Flat price = <span class="fv-var">${fmtMoney(base)}</span></div>
+          <div class="fv-foot">
+            <span class="fv-foot-label">Patient + insurer pay</span>
+            <span class="fv-total-wrap"><span class="fv-total">${fmtMoney(base)}</span></span>
+          </div>
         </div>
-        <div class="controls-col">
-          <div class="readout-grid">
-            <div class="readout-box">
-              <div class="readout-k">Listed flat price</div>
-              <div class="readout-v">${fmtMoney(cfg.base_rate)}</div>
-            </div>
-            <div class="readout-box" data-paid-box>
-              <div class="readout-k">Patient + insurer pay</div>
-              <div class="readout-v" data-paid-val>—</div>
-            </div>
+      </div>
+    ` : `
+      <div class="fv-grid">
+        <div class="fv-panel fv-under" data-under-panel>
+          <div class="fv-head"><span>${m === "charges_and_los" ? "Under " + fmtMoney(thr) : fmtMoney(thr) + " or under"}</span></div>
+          <div class="fv-expr">Flat price = <span class="fv-var">${fmtMoney(base)}</span></div>
+          <div class="fv-foot">
+            <span class="fv-foot-label">Patient + insurer pay</span>
+            <span class="fv-total-wrap"><span class="fv-total">${fmtMoney(base)}</span></span>
           </div>
-          <div class="slider-group">
-            <div class="slider-header">
-              <span>${esc(spec.sliderLabel)}</span>
-              <span class="slider-val" data-x-label>—</span>
-            </div>
-            <input type="range" data-x-range min="${spec.minX}" max="${spec.maxX}" step="${spec.step}" value="${currentX}">
+        </div>
+        <div class="fv-panel fv-over" data-over-panel>
+          <div class="fv-head"><span>${m === "charges_and_los" ? fmtMoney(thr) + " or more" : "Over " + fmtMoney(thr)}</span></div>
+          <div class="fv-expr" data-over-expr></div>
+          <div class="fv-foot">
+            <span class="fv-foot-label">Patient + insurer pay</span>
+            <span class="fv-total-wrap">
+              <span class="fv-total" data-over-total>—</span>
+              <span class="fv-delta" data-over-delta></span>
+            </span>
           </div>
-          ${dayHtml}
-          ${showNote ? '<div class="readout-note" data-status-note></div>' : ''}
         </div>
       </div>
     `;
 
-    const svgEl = container.querySelector(".chart-svg");
+    container.innerHTML = `
+      <div class="fv-wrap">
+        <div class="fv-sliders${showDays ? " has-two" : ""}">
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>Hospital sticker price</span>
+              <span class="slider-val" data-x-label>—</span>
+            </div>
+            <div class="slider-track-wrap">
+              ${thrPct != null ? `<div class="slider-thr-tick" style="left:${thrPct.toFixed(2)}%"></div>` : ""}
+              <input type="range" data-x-range min="${minX}" max="${maxX}" step="${step}" value="${currentX}">
+            </div>
+            <div class="slider-scale">
+              ${hideMin ? "" : `<span class="slider-scale-min">${fmtShort(minX)}</span>`}
+              ${thrPct != null ? `<span class="slider-scale-thr" style="left:${Math.max(14, Math.min(86, thrPct)).toFixed(2)}%">Threshold: ${fmtMoney(thr)}</span>` : ""}
+              ${hideMax ? "" : `<span class="slider-scale-max">${fmtShort(maxX)}</span>`}
+            </div>
+          </div>
+          ${dayHtml}
+        </div>
+        ${panelsHtml}
+      </div>
+    `;
+
     const rangeEl = container.querySelector("[data-x-range]");
     const losRangeEl = container.querySelector("[data-los-range]");
     const xLabelEl = container.querySelector("[data-x-label]");
-    const paidValEl = container.querySelector("[data-paid-val]");
-    const paidBoxEl = container.querySelector("[data-paid-box]");
-    const noteEl = container.querySelector("[data-status-note]");
     const losLabelEl = container.querySelector("[data-los-label]");
+    const underPanel = container.querySelector("[data-under-panel]");
+    const overPanel = container.querySelector("[data-over-panel]");
+    const overExprEl = container.querySelector("[data-over-expr]");
+    const overTotalEl = container.querySelector("[data-over-total]");
+    const overDeltaEl = container.querySelector("[data-over-delta]");
 
     function update() {
-      const price = evalContract(cfg, currentX, losVal);
-      const diff = price - cfg.base_rate;
-      xLabelEl.textContent = spec.fmtX(currentX);
-      paidValEl.textContent = fmtMoney(price);
-      paidBoxEl.classList.toggle("highlight", diff > 0.5);
+      xLabelEl.textContent = fmtMoney(currentX);
+      if (m === "flat_only") return;
 
-      if (!noteEl) {
-        // no status note for pure flat rate
-      } else if (cfg.mode === "charges_first_dollar") {
-        if (currentX > cfg.threshold) {
-          noteEl.textContent = `Threshold crossed: the ${fmtMoney(cfg.base_rate)} flat rate is dropped, and patient and insurer pay ${cfg.pct}% of the full ${fmtMoney(currentX)} sticker price (+${fmtMoney(diff)} above the listed rate).`;
+      const isOver = m === "charges_and_los" ? (currentX >= thr) : (currentX > thr);
+      rangeEl.classList.toggle("over-thr", isOver);
+      if (losRangeEl) losRangeEl.classList.toggle("over-thr", isOver);
+      underPanel.classList.toggle("is-active", !isOver);
+      underPanel.classList.toggle("is-dim", isOver);
+      overPanel.classList.toggle("is-active", isOver);
+      overPanel.classList.toggle("is-dim", !isOver);
+
+      if (m === "charges_first_dollar") {
+        if (isOver) {
+          let p = (cfg.pct / 100) * currentX;
+          if (cfg.max_cap != null) p = Math.min(p, cfg.max_cap);
+          const diff = p - base;
+          overExprEl.innerHTML = `${cfg.pct}% × <span class="fv-var">${fmtMoney(currentX)}</span>`;
+          overTotalEl.textContent = fmtMoney(p);
+          overDeltaEl.textContent = diff >= 0 ? `(+${fmtMoney(diff)})` : `(-${fmtMoney(Math.abs(diff))})`;
         } else {
-          noteEl.textContent = `Still below the ${fmtMoney(cfg.threshold)} threshold, so the ${fmtMoney(cfg.base_rate)} flat rate applies. Drag past ${fmtMoney(cfg.threshold)} to see the jump.`;
+          overExprEl.innerHTML = `${cfg.pct}% × sticker price`;
+          overTotalEl.textContent = "—";
+          overDeltaEl.textContent = "";
         }
-      } else if (cfg.mode === "charges_excess") {
-        if (currentX > cfg.threshold) {
-          const excess = currentX - cfg.threshold;
-          noteEl.textContent = `${fmtMoney(excess)} over the ${fmtMoney(cfg.threshold)} line: adds ${cfg.pct}% of that excess (+${fmtMoney(diff)}) on top of the ${fmtMoney(cfg.base_rate)} flat rate.`;
+      } else if (m === "charges_excess") {
+        if (isOver) {
+          const excess = currentX - thr;
+          let p = base + (cfg.pct / 100) * excess;
+          if (cfg.max_cap != null) p = Math.min(p, cfg.max_cap);
+          const diff = p - base;
+          overExprEl.innerHTML = `${fmtMoney(base)} + ${cfg.pct}% × (<span class="fv-var">${fmtMoney(currentX)}</span> − ${fmtMoney(thr)})`;
+          overTotalEl.textContent = fmtMoney(p);
+          overDeltaEl.textContent = `(+${fmtMoney(diff)})`;
         } else {
-          noteEl.textContent = `Below the ${fmtMoney(cfg.threshold)} threshold, so only the ${fmtMoney(cfg.base_rate)} flat rate applies. Notice there is no cliff when you cross it.`;
+          overExprEl.innerHTML = `${fmtMoney(base)} + ${cfg.pct}% × (sticker price − ${fmtMoney(thr)})`;
+          overTotalEl.textContent = "—";
+          overDeltaEl.textContent = "";
         }
-      } else if (cfg.mode === "charges_and_los") {
-        if (currentX >= cfg.threshold) {
-          const dayWord = losVal === 1 ? "day" : "days";
-          const diffStr = diff >= 0
-            ? `+${fmtMoney(diff)} above the listed rate`
-            : `${fmtMoney(Math.abs(diff))} below the listed rate`;
-          noteEl.textContent = `Threshold reached: the flat rate is replaced by ${losVal} ${dayWord} × ${fmtMoney(cfg.per_diem_rate)}/day = ${fmtMoney(price)} (${diffStr}).`;
+      } else if (m === "charges_and_los") {
+        let p = losVal * cfg.per_diem_rate;
+        if (cfg.max_cap != null) p = Math.min(p, cfg.max_cap);
+        const dayWord = losVal === 1 ? "day" : "days";
+        overExprEl.innerHTML = `<span class="fv-var">${losVal} ${dayWord}</span> × ${fmtMoney(cfg.per_diem_rate)}/day`;
+        if (isOver) {
+          const diff = p - base;
+          overTotalEl.textContent = fmtMoney(p);
+          overDeltaEl.textContent = diff >= 0 ? `(+${fmtMoney(diff)})` : `(-${fmtMoney(Math.abs(diff))})`;
         } else {
-          noteEl.textContent = `Under the ${fmtMoney(cfg.threshold)} trigger, so the ${fmtMoney(cfg.base_rate)} flat rate applies regardless of stay length.`;
+          overTotalEl.textContent = fmtMoney(p);
+          overDeltaEl.textContent = "";
         }
-      } else if (cfg.mode === "los_per_diem") {
-        const inc = cfg.included_days || 1;
-        if (currentX > inc) {
-          const extra = Math.round(currentX - inc);
-          noteEl.textContent = `${extra} extra ${extra === 1 ? "day" : "days"} past Day ${inc} at ${fmtMoney(cfg.per_diem_rate)}/day adds +${fmtMoney(diff)} to the listed rate.`;
-        } else {
-          noteEl.textContent = `Within the first ${inc} ${inc === 1 ? "day" : "days"} covered by the ${fmtMoney(cfg.base_rate)} base rate.`;
-        }
-      } else if (cfg.mode === "tiered_los") {
-        noteEl.textContent = `A ${Math.round(currentX)}-day stay totals ${fmtMoney(price)} across the contract's daily tiers.`;
-      } else if (cfg.mode === "implant_carveout") {
-        noteEl.textContent = `Adds ${cfg.pct}% of surgical implant charges (+${fmtMoney(diff)}) on top of the ${fmtMoney(cfg.base_rate)} base rate.`;
       }
-
-      renderChartSVG(svgEl, cfg, spec, currentX, losVal, opts);
     }
 
     rangeEl.addEventListener("input", () => {
@@ -1516,31 +1421,6 @@
       });
     }
 
-    // Click or drag directly on the SVG plot
-    let dragging = false;
-    function setFromPointer(ev) {
-      const rect = svgEl.getBoundingClientRect();
-      const padL = 62 / 560;
-      const padR = 20 / 560;
-      const rel = (ev.clientX - rect.left) / rect.width;
-      const t = Math.max(0, Math.min(1, (rel - padL) / (1 - padL - padR)));
-      const raw = spec.minX + t * (spec.maxX - spec.minX);
-      const snapped = Math.round(raw / spec.step) * spec.step;
-      currentX = Math.max(spec.minX, Math.min(spec.maxX, snapped));
-      rangeEl.value = currentX;
-      update();
-    }
-    svgEl.addEventListener("pointerdown", (ev) => {
-      dragging = true;
-      svgEl.setPointerCapture(ev.pointerId);
-      setFromPointer(ev);
-    });
-    svgEl.addEventListener("pointermove", (ev) => {
-      if (dragging) setFromPointer(ev);
-    });
-    svgEl.addEventListener("pointerup", () => { dragging = false; });
-    svgEl.addEventListener("pointercancel", () => { dragging = false; });
-
     update();
   }
 
@@ -1554,13 +1434,13 @@
       max_charges: 200000,
       default_charges: 110000,
     },
-    { fixedMaxY: 130000 }
+    {}
   );
 
   mountInteractiveWidget(
     document.getElementById("widget-first-dollar"),
     FEATURED.first_dollar.cfg,
-    { fixedMaxY: 130000 }
+    {}
   );
 
   mountInteractiveWidget(
@@ -1572,7 +1452,7 @@
   mountInteractiveWidget(
     document.getElementById("widget-daily"),
     FEATURED.daily_switch.cfg,
-    { fixedMaxY: 80000 }
+    {}
   );
 
   // ---------------- LOOKUP SECTION ----------------
