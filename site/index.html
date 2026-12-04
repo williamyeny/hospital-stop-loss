@@ -66,16 +66,12 @@
     padding: 0 28px;
   }
 
-  /* Hero */
-  .hero {
-    background: var(--bg-band);
-    border-bottom: 1px solid var(--border);
-    padding: 68px 0 64px;
+  /* Opening intro merged seamlessly with the four rules */
+  .intro-head {
+    max-width: 740px;
+    padding-bottom: 48px;
   }
-  .hero-content {
-    max-width: 760px;
-  }
-  .hero h1 {
+  .intro-head h1 {
     margin: 0 0 24px;
     font-size: clamp(32px, 4.6vw, 48px);
     font-weight: 400;
@@ -157,20 +153,16 @@
     font-size: 17px;
   }
 
-  /* Four numbered pricing blocks */
+  /* Four pricing rule blocks */
   .pattern-block {
-    padding: 56px 0;
+    padding: 52px 0;
     border-top: 1px solid var(--border);
-  }
-  .pattern-block:first-of-type {
-    padding-top: 8px;
-    border-top: none;
   }
   .pattern-block:last-of-type {
     padding-bottom: 0;
   }
   .pattern-title {
-    margin: 0 0 14px;
+    margin: 0 0 12px;
     font-size: clamp(24px, 2.8vw, 31px);
     font-weight: 400;
     line-height: 1.2;
@@ -178,7 +170,7 @@
     color: var(--ink);
   }
   .pattern-desc {
-    margin: 0 0 28px;
+    margin: 0 0 24px;
     max-width: var(--prose);
     color: var(--ink-2);
     font-size: 17px;
@@ -190,7 +182,7 @@
     border: 1px solid var(--border-strong);
     border-radius: 4px;
     overflow: hidden;
-    margin-bottom: 24px;
+    margin-bottom: 0;
   }
   .case-top {
     display: flex;
@@ -471,42 +463,51 @@
     color: var(--accent);
   }
 
-  /* Party outcomes (Hospital / Insurer / Patient) */
-  .parties-grid {
+  /* NYT-style borderless editorial party breakdown */
+  .parties-ledger {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    border-top: 1px solid var(--border);
+    padding: 18px 0 4px;
+    margin: 0 0 28px;
   }
-  .party-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 18px 20px;
+  .party-col {
+    padding: 0 22px 0 0;
   }
-  .party-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px 8px;
-    margin-bottom: 10px;
+  .party-col + .party-col {
+    border-left: 1px solid var(--border);
+    padding-left: 22px;
+  }
+  .party-col:last-child {
+    padding-right: 0;
   }
   .party-name {
     font-size: 14px;
     font-weight: 600;
     color: var(--ink);
+    line-height: 1.25;
   }
-  .stance {
-    font-family: var(--sans);
-    font-size: 11px;
+  .party-verdict {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
     font-weight: 500;
-    padding: 3px 8px;
-    border-radius: 3px;
+    margin: 4px 0 10px;
+    line-height: 1.3;
   }
-  .stance-win { background: var(--win-bg); color: var(--win-ink); }
-  .stance-mid { background: var(--mid-bg); color: var(--mid-ink); }
-  .stance-lose { background: var(--lose-bg); color: var(--lose-ink); }
-  .party-card p {
+  .party-verdict::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+  .verdict-win { color: var(--win-ink); }
+  .verdict-mid { color: var(--mid-ink); }
+  .verdict-lose { color: var(--lose-ink); }
+  .party-col p {
     margin: 0;
     font-size: 14.5px;
     line-height: 1.55;
@@ -834,7 +835,9 @@
 
   @media (max-width: 740px) {
     .fv-grid, .fv-sliders.has-two { grid-template-columns: 1fr; }
-    .parties-grid { grid-template-columns: 1fr; }
+    .parties-ledger { grid-template-columns: 1fr; padding: 0; }
+    .party-col { padding: 14px 0; }
+    .party-col + .party-col { border-left: none; border-top: 1px solid var(--border); padding-left: 0; }
     .filter-row { grid-template-columns: 1fr 1fr; }
     .contract-trigger {
       grid-template-columns: minmax(0, 1fr) auto;
@@ -845,8 +848,7 @@
   }
   @media (max-width: 600px) {
     .container { padding: 0 18px; }
-    .hero { padding: 52px 0 48px; }
-    section { padding: 60px 0; }
+    section { padding: 56px 0; }
     .filter-row { grid-template-columns: 1fr; }
   }
 </style>
@@ -854,9 +856,10 @@
 <body>
 
 <main id="top">
-  <div class="hero">
+  <!-- INTRO + FOUR PRICING PATTERNS -->
+  <section id="how-it-works">
     <div class="container">
-      <div class="hero-content">
+      <div class="intro-head">
         <h1>Extracting hospital stop-loss pricing from price-transparency documents</h1>
         <p class="hero-lead">
           Normally, a hospital and an insurer agree on a flat price for a procedure. But what happens when a stay becomes unusually expensive?
@@ -865,15 +868,6 @@
           A stop-loss clause keeps the hospital from losing too much money. Once charges pass a set dollar amount, the contract switches from a flat price to one of three rules: paying a percentage of the entire bill, adding a percentage of the charges above that threshold, or switching to a daily rate.
         </p>
       </div>
-    </div>
-  </div>
-
-  <!-- SECTION 1: FOUR PRICING PATTERNS -->
-  <section id="how-it-works">
-    <div class="container">
-      <div class="section-head">
-        <h2>Hospital stop-loss pricing rules</h2>
-      </div>
 
       <!-- NO STOP-LOSS -->
       <article class="pattern-block" id="pattern-none">
@@ -881,6 +875,24 @@
         <p class="pattern-desc">
           The final price stays locked at one fixed amount for the entire stay, no matter how many tests, drugs, or extra days are needed.
         </p>
+
+        <div class="parties-ledger">
+          <div class="party-col">
+            <div class="party-name">Hospital</div>
+            <div class="party-verdict verdict-mid">Wins easy stays, eats disasters</div>
+            <p>Keeps the leftover margin when a stay is short and uncomplicated, but absorbs unlimited losses if a patient has a severe complication. That gives hospitals a strong financial reason to keep stays short and efficient.</p>
+          </div>
+          <div class="party-col">
+            <div class="party-name">Insurer &amp; employer</div>
+            <div class="party-verdict verdict-win">Predictable costs</div>
+            <p>Knows the exact cost in advance, even on difficult stays, and cannot be hit with higher payouts simply because a hospital raises its itemized list prices.</p>
+          </div>
+          <div class="party-col">
+            <div class="party-name">Patient</div>
+            <div class="party-verdict verdict-win">Clearer bills</div>
+            <p>Faces predictable cost-sharing and lower long-term premium pressure. The main trade-off is that a flat payment can give hospitals a modest financial incentive to discharge patients quickly.</p>
+          </div>
+        </div>
 
         <div class="case-card">
           <div class="case-top">
@@ -899,30 +911,6 @@
           </div>
           <div class="case-body" id="widget-none"></div>
         </div>
-
-        <div class="parties-grid">
-          <div class="party-card">
-            <div class="party-top">
-              <span class="party-name">Hospital</span>
-              <span class="stance stance-mid">Wins easy stays, eats disasters</span>
-            </div>
-            <p>Keeps the leftover margin when a stay is short and uncomplicated, but absorbs unlimited losses if a patient has a severe complication. That gives hospitals a strong financial reason to keep stays short and efficient.</p>
-          </div>
-          <div class="party-card">
-            <div class="party-top">
-              <span class="party-name">Insurer &amp; employer</span>
-              <span class="stance stance-win">Predictable costs</span>
-            </div>
-            <p>Knows the exact cost in advance, even on difficult stays, and cannot be hit with higher payouts simply because a hospital raises its itemized list prices.</p>
-          </div>
-          <div class="party-card">
-            <div class="party-top">
-              <span class="party-name">Patient</span>
-              <span class="stance stance-win">Clearer bills</span>
-            </div>
-            <p>Faces predictable cost-sharing and lower long-term premium pressure. The main trade-off is that a flat payment can give hospitals a modest financial incentive to discharge patients quickly.</p>
-          </div>
-        </div>
       </article>
 
       <!-- PERCENTAGE OF FULL BILL -->
@@ -931,6 +919,24 @@
         <p class="pattern-desc">
           Once charges cross the threshold, the flat rate is discarded completely. The final price becomes a set percentage of the entire billed amount, creating an abrupt jump right at the cutoff.
         </p>
+
+        <div class="parties-ledger">
+          <div class="party-col">
+            <div class="party-name">Hospital</div>
+            <div class="party-verdict verdict-win">Biggest upside</div>
+            <p>Protected from catastrophic losses and rewarded with a sudden jump in revenue the moment charges cross the line. Because the hospital sets its own sticker prices, raising list prices pushes more stays across the cutoff.</p>
+          </div>
+          <div class="party-col">
+            <div class="party-name">Insurer &amp; employer</div>
+            <div class="party-verdict verdict-lose">Exposed to a cliff</div>
+            <p>Crossing the threshold by a single dollar can add tens of thousands to the claim. Insurers typically accept this clause when a local hospital has strong negotiating leverage or offers a lower headline flat rate in exchange.</p>
+          </div>
+          <div class="party-col">
+            <div class="party-name">Patient</div>
+            <div class="party-verdict verdict-lose">Highest surprise risk</div>
+            <p>Standard plans cap your yearly in-network spending, so you will not owe the full spike personally. Still, a sharp bill jump can slam coinsurance straight into your yearly cap and flows back into everyone's premiums over time.</p>
+          </div>
+        </div>
 
         <div class="case-card">
           <div class="case-top">
@@ -949,30 +955,6 @@
           </div>
           <div class="case-body" id="widget-first-dollar"></div>
         </div>
-
-        <div class="parties-grid">
-          <div class="party-card">
-            <div class="party-top">
-              <span class="party-name">Hospital</span>
-              <span class="stance stance-win">Biggest upside</span>
-            </div>
-            <p>Protected from catastrophic losses and rewarded with a sudden jump in revenue the moment charges cross the line. Because the hospital sets its own sticker prices, raising list prices pushes more stays across the cutoff.</p>
-          </div>
-          <div class="party-card">
-            <div class="party-top">
-              <span class="party-name">Insurer &amp; employer</span>
-              <span class="stance stance-lose">Exposed to a cliff</span>
-            </div>
-            <p>Crossing the threshold by a single dollar can add tens of thousands to the claim. Insurers typically accept this clause when a local hospital has strong negotiating leverage or offers a lower headline flat rate in exchange.</p>
-          </div>
-          <div class="party-card">
-            <div class="party-top">
-              <span class="party-name">Patient</span>
-              <span class="stance stance-lose">Highest surprise risk</span>
-            </div>
-            <p>Standard plans cap your yearly in-network spending, so you will not owe the full spike personally. Still, a sharp bill jump can slam coinsurance straight into your yearly cap and flows back into everyone's premiums over time.</p>
-          </div>
-        </div>
       </article>
 
       <!-- PERCENTAGE ABOVE THRESHOLD -->
@@ -981,6 +963,24 @@
         <p class="pattern-desc">
           Once charges pass the threshold, the final price adds a percentage of only the charges above that mark.
         </p>
+
+        <div class="parties-ledger">
+          <div class="party-col">
+            <div class="party-name">Hospital</div>
+            <div class="party-verdict verdict-mid">Protected, no windfall</div>
+            <p>Gets financial relief on genuinely extreme cases without receiving a sudden jackpot for barely crossing the threshold. Higher sticker prices still increase payouts once a stay moves well above the line.</p>
+          </div>
+          <div class="party-col">
+            <div class="party-name">Insurer &amp; employer</div>
+            <div class="party-verdict verdict-mid">Shared risk</div>
+            <p>Shares the cost of major complications without being exposed to a $1 price cliff. Borderline stays are much harder to nudge into a huge payout.</p>
+          </div>
+          <div class="party-col">
+            <div class="party-name">Patient</div>
+            <div class="party-verdict verdict-mid">Smoother, milder risk</div>
+            <p>A borderline complication will not abruptly push your coinsurance into your yearly out-of-pocket cap. Extra costs only grow substantially on genuinely severe stays, though they still track marked-up itemized charges.</p>
+          </div>
+        </div>
 
         <div class="case-card">
           <div class="case-top">
@@ -999,30 +999,6 @@
           </div>
           <div class="case-body" id="widget-excess"></div>
         </div>
-
-        <div class="parties-grid">
-          <div class="party-card">
-            <div class="party-top">
-              <span class="party-name">Hospital</span>
-              <span class="stance stance-mid">Protected, no windfall</span>
-            </div>
-            <p>Gets financial relief on genuinely extreme cases without receiving a sudden jackpot for barely crossing the threshold. Higher sticker prices still increase payouts once a stay moves well above the line.</p>
-          </div>
-          <div class="party-card">
-            <div class="party-top">
-              <span class="party-name">Insurer &amp; employer</span>
-              <span class="stance stance-mid">Shared risk</span>
-            </div>
-            <p>Shares the cost of major complications without being exposed to a $1 price cliff. Borderline stays are much harder to nudge into a huge payout.</p>
-          </div>
-          <div class="party-card">
-            <div class="party-top">
-              <span class="party-name">Patient</span>
-              <span class="stance stance-mid">Smoother, milder risk</span>
-            </div>
-            <p>A borderline complication will not abruptly push your coinsurance into your yearly out-of-pocket cap. Extra costs only grow substantially on genuinely severe stays, though they still track marked-up itemized charges.</p>
-          </div>
-        </div>
       </article>
 
       <!-- SWITCH TO DAILY RATE -->
@@ -1031,6 +1007,24 @@
         <p class="pattern-desc">
           Once charges hit the threshold, the flat rate is replaced by a fixed daily fee multiplied by every day of the stay.
         </p>
+
+        <div class="parties-ledger">
+          <div class="party-col">
+            <div class="party-name">Hospital</div>
+            <div class="party-verdict verdict-mid">Paid per night</div>
+            <p>Wins on long, drawn-out hospitalizations because every extra night adds another full daily fee. Earns less than a percentage-of-charges rule on a short stay with very expensive drugs or implants.</p>
+          </div>
+          <div class="party-col">
+            <div class="party-name">Insurer &amp; employer</div>
+            <div class="party-verdict verdict-mid">Shielded from supply markups</div>
+            <p>Still faces a step jump at the threshold and pays more for longer stays, but once the daily rate takes over, marked-up pills, lab tests, and supplies cannot keep pushing the bill higher.</p>
+          </div>
+          <div class="party-col">
+            <div class="party-name">Patient</div>
+            <div class="party-verdict verdict-mid">Depends on stay length</div>
+            <p>Worse if you barely cross the line or stay a long time, because the sudden jump can push you toward your yearly cap and the hospital loses its financial reason to speed up discharge. Better on a short, intense stay where a few daily fees cost far less than a percentage of a huge itemized bill.</p>
+          </div>
+        </div>
 
         <div class="case-card">
           <div class="case-top">
@@ -1048,30 +1042,6 @@
             <div>"When total billed charges reach $79,242, then reimbursement will be $5,428 per diem for the entire admission"</div>
           </div>
           <div class="case-body" id="widget-daily"></div>
-        </div>
-
-        <div class="parties-grid">
-          <div class="party-card">
-            <div class="party-top">
-              <span class="party-name">Hospital</span>
-              <span class="stance stance-mid">Paid per night</span>
-            </div>
-            <p>Wins on long, drawn-out hospitalizations because every extra night adds another full daily fee. Earns less than a percentage-of-charges rule on a short stay with very expensive drugs or implants.</p>
-          </div>
-          <div class="party-card">
-            <div class="party-top">
-              <span class="party-name">Insurer &amp; employer</span>
-              <span class="stance stance-mid">Shielded from supply markups</span>
-            </div>
-            <p>Still faces a step jump at the threshold and pays more for longer stays, but once the daily rate takes over, marked-up pills, lab tests, and supplies cannot keep pushing the bill higher.</p>
-          </div>
-          <div class="party-card">
-            <div class="party-top">
-              <span class="party-name">Patient</span>
-              <span class="stance stance-mid">Depends on stay length</span>
-            </div>
-            <p>Worse if you barely cross the line or stay a long time, because the sudden jump can push you toward your yearly cap and the hospital loses its financial reason to speed up discharge. Better on a short, intense stay where a few daily fees cost far less than a percentage of a huge itemized bill.</p>
-          </div>
         </div>
       </article>
     </div>
