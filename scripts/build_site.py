@@ -1147,8 +1147,7 @@ def main() -> None:
   .parties-ledger {{
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-top: 1px solid var(--border);
-    padding: 18px 0 4px;
+    padding: 4px 0;
     margin: 0 0 28px;
   }}
   .party-col {{
