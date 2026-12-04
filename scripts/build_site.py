@@ -1516,6 +1516,10 @@ def main() -> None:
   }}
 
   @media (max-width: 740px) {{
+    .case-top {{ flex-direction: column; gap: 10px; padding: 16px 18px; }}
+    .case-links {{ flex-direction: row; align-items: center; gap: 16px; flex-wrap: wrap; }}
+    .case-body {{ padding: 18px; }}
+    .wording-drawer {{ padding: 14px 18px; }}
     .fv-grid, .fv-sliders.has-two {{ grid-template-columns: 1fr; }}
     .parties-ledger {{ grid-template-columns: 1fr; padding: 0; gap: 18px; }}
     .party-col {{ padding: 0; }}
@@ -1523,10 +1527,27 @@ def main() -> None:
     .filter-row {{ grid-template-columns: 1fr 1fr; }}
     .contract-trigger {{
       grid-template-columns: minmax(0, 1fr) auto;
-      gap: 10px 14px;
+      gap: 6px 12px;
+      padding: 14px 16px;
     }}
-    .c-price-col {{ text-align: left; grid-column: 1 / 2; }}
-    .c-plus {{ grid-row: 1 / 3; grid-column: 2 / 3; align-self: center; }}
+    .contract-trigger > div:nth-child(2) {{ grid-column: 1 / -1; }}
+    .c-hosp {{ font-size: 14.5px; }}
+    .c-loc, .c-payer {{ font-size: 12.5px; margin-top: 2px; }}
+    .c-proc {{ font-size: 13.5px; }}
+    .c-price-col {{
+      text-align: left;
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 10px;
+      margin-top: 2px;
+    }}
+    .c-base {{ font-size: 13.5px; }}
+    .c-rule-short {{ font-size: 12.5px; margin-top: 0; }}
+    .c-badge {{ margin-top: 0; }}
+    .c-plus {{ grid-row: 1 / 2; grid-column: 2 / 3; align-self: start; width: 26px; height: 26px; }}
+    .contract-detail {{ padding: 4px 16px 18px; }}
   }}
   @media (max-width: 600px) {{
     .container {{ padding: 0 18px; }}
