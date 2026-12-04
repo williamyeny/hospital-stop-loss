@@ -1724,7 +1724,7 @@ def main() -> None:
           </div>
           <div class="party-col">
             <div class="party-name">Patient</div>
-            <div class="party-verdict verdict-mid">Smoother, milder risk</div>
+            <div class="party-verdict verdict-mid">Gradual risk</div>
             <p>A borderline complication will not abruptly push coinsurance to the yearly out-of-pocket limit. Extra costs only grow substantially on genuinely severe stays.</p>
           </div>
         </div>
