@@ -1238,8 +1238,6 @@ def main() -> None:
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding-top: 14px;
-    border-top: 1px solid var(--border);
   }}
   .rule-pills {{
     display: flex;
