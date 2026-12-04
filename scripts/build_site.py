@@ -1887,7 +1887,7 @@ def main() -> None:
     parts.push(`<rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="#FFFBF3"/>`);
 
     // Top-left Y-axis title (color-coded to the plotted payment line)
-    parts.push(`<text x="${{padL}}" y="15" text-anchor="start" fill="${{strokeCol}}" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600">↑ What the insurer pays</text>`);
+    parts.push(`<text x="${{padL}}" y="15" text-anchor="start" fill="${{strokeCol}}" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600">↑ Final negotiated price</text>`);
 
     // Horizontal gridlines + Y ticks
     const ySteps = 4;
@@ -2005,7 +2005,7 @@ def main() -> None:
               <div class="readout-v">${{fmtMoney(cfg.base_rate)}}</div>
             </div>
             <div class="readout-box" data-paid-box>
-              <div class="readout-k">Insurer pays</div>
+              <div class="readout-k">Final negotiated price</div>
               <div class="readout-v" data-paid-val>—</div>
             </div>
           </div>
@@ -2042,7 +2042,7 @@ def main() -> None:
         // no status note for pure flat rate
       }} else if (cfg.mode === "charges_first_dollar") {{
         if (currentX > cfg.threshold) {{
-          noteEl.textContent = `Threshold crossed: the ${{fmtMoney(cfg.base_rate)}} flat rate is dropped, and the plan pays ${{cfg.pct}}% of the full ${{fmtMoney(currentX)}} bill (+${{fmtMoney(diff)}} above the listed rate).`;
+          noteEl.textContent = `Threshold crossed: the ${{fmtMoney(cfg.base_rate)}} flat rate is dropped, and the final negotiated price becomes ${{cfg.pct}}% of the full ${{fmtMoney(currentX)}} bill (+${{fmtMoney(diff)}} above the listed rate).`;
         }} else {{
           noteEl.textContent = `Still below the ${{fmtMoney(cfg.threshold)}} threshold, so the ${{fmtMoney(cfg.base_rate)}} flat rate applies. Drag past ${{fmtMoney(cfg.threshold)}} to see the jump.`;
         }}
