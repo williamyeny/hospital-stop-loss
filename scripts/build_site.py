@@ -359,9 +359,9 @@ def format_rule_short(s: dict) -> str:
 
 def rule_type_label(cat: str) -> str:
     return {
-        "stop_loss_first_dollar": "First-dollar override",
-        "stop_loss_excess_only": "Excess-only add-on",
-        "stop_loss_to_per_diem": "Switch to daily rate",
+        "stop_loss_first_dollar": "Percentage of the full bill",
+        "stop_loss_excess_only": "Percentage above the threshold",
+        "stop_loss_to_per_diem": "Switch to a daily rate",
         "case_rate_plus_per_diem": "Extra-day charge",
         "tiered_per_diem": "Escalating daily rate",
         "implant_or_drug_carveout": "Implant add-on",
@@ -1433,9 +1433,9 @@ def main() -> None:
         </div>
       </article>
 
-      <!-- FIRST-DOLLAR OVERRIDE -->
+      <!-- PERCENTAGE OF FULL BILL -->
       <article class="pattern-block" id="pattern-first-dollar">
-        <h3 class="pattern-title">First-dollar override</h3>
+        <h3 class="pattern-title">Percentage of the full bill</h3>
         <p class="pattern-desc">
           Once charges cross the threshold, the flat rate is discarded completely. The final price becomes a set percentage of the entire billed amount, creating an abrupt jump right at the cutoff.
         </p>
@@ -1476,9 +1476,9 @@ def main() -> None:
         </div>
       </article>
 
-      <!-- EXCESS-ONLY ADD-ON -->
+      <!-- PERCENTAGE ABOVE THRESHOLD -->
       <article class="pattern-block" id="pattern-excess">
-        <h3 class="pattern-title">Excess-only add-on</h3>
+        <h3 class="pattern-title">Percentage above the threshold</h3>
         <p class="pattern-desc">
           Once charges pass the threshold, the final price adds a percentage of only the charges above that mark.
         </p>
@@ -2191,9 +2191,9 @@ def main() -> None:
   const ruleOptions = [
     {{ key: "all", label: "All rules", count: RECORDS.length }},
     {{ key: "stop_loss_all", label: "All stop-loss", count: RECORDS.filter(r => r.is_stop_loss).length }},
-    {{ key: "stop_loss_first_dollar", label: "First-dollar override", count: RECORDS.filter(r => r.category === "stop_loss_first_dollar").length }},
-    {{ key: "stop_loss_excess_only", label: "Excess-only add-on", count: RECORDS.filter(r => r.category === "stop_loss_excess_only").length }},
-    {{ key: "stop_loss_to_per_diem", label: "Switch to daily rate", count: RECORDS.filter(r => r.category === "stop_loss_to_per_diem").length }},
+    {{ key: "stop_loss_first_dollar", label: "Percentage of the full bill", count: RECORDS.filter(r => r.category === "stop_loss_first_dollar").length }},
+    {{ key: "stop_loss_excess_only", label: "Percentage above the threshold", count: RECORDS.filter(r => r.category === "stop_loss_excess_only").length }},
+    {{ key: "stop_loss_to_per_diem", label: "Switch to a daily rate", count: RECORDS.filter(r => r.category === "stop_loss_to_per_diem").length }},
     {{ key: "other_overrides", label: "Extra-day & implant rules", count: RECORDS.filter(r => !r.is_stop_loss).length }},
   ];
 
