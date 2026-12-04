@@ -1838,8 +1838,8 @@ def main() -> None:
     // Plot background
     parts.push(`<rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="#FFFBF3"/>`);
 
-    // Top-left Y-axis title (color-coded to the plotted payment line)
-    parts.push(`<text x="${{padL}}" y="15" text-anchor="start" fill="${{strokeCol}}" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600">↑ Final negotiated price</text>`);
+    // Top-left Y-axis title (flush left with chart frame, color-coded to the plotted payment line)
+    parts.push(`<text x="2" y="15" text-anchor="start" fill="${{strokeCol}}" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600">↑ Final negotiated price</text>`);
 
     // Horizontal gridlines + clean Y ticks
     for (let yVal = 0; yVal <= yTop + yStep * 0.001; yVal += yStep) {{
