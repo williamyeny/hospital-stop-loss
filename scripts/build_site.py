@@ -1604,17 +1604,17 @@ def main() -> None:
           <div class="party-col">
             <div class="party-name">Hospital</div>
             <div class="party-verdict verdict-win">Biggest upside</div>
-            <p>Protected from catastrophic losses and rewarded with a sudden jump in revenue the moment charges cross the line. Because the hospital sets its own sticker prices, raising list prices pushes more stays across the cutoff.</p>
+            <p>Protected from catastrophic losses and rewarded with a sudden jump in revenue the moment charges cross the line.</p>
           </div>
           <div class="party-col">
             <div class="party-name">Insurer &amp; employer</div>
             <div class="party-verdict verdict-lose">Exposed to a cliff</div>
-            <p>Crossing the threshold by a single dollar can add tens of thousands to the claim. Insurers typically accept this clause when a local hospital has strong negotiating leverage or offers a lower headline flat rate in exchange.</p>
+            <p>Crossing the threshold by a single dollar can add tens of thousands to the claim.</p>
           </div>
           <div class="party-col">
             <div class="party-name">Patient</div>
             <div class="party-verdict verdict-lose">Highest surprise risk</div>
-            <p>Standard plans cap your yearly in-network spending, so you will not owe the full spike personally. Still, a sharp bill jump can slam coinsurance straight into your yearly cap and flows back into everyone's premiums over time.</p>
+            <p>Standard plans cap a patient's yearly in-network spending, but a sharp bill jump can quickly push coinsurance up to that limit.</p>
           </div>
         </div>
 
@@ -1658,7 +1658,7 @@ def main() -> None:
           <div class="party-col">
             <div class="party-name">Patient</div>
             <div class="party-verdict verdict-mid">Smoother, milder risk</div>
-            <p>A borderline complication will not abruptly push your coinsurance into your yearly out-of-pocket cap. Extra costs only grow substantially on genuinely severe stays, though they still track marked-up itemized charges.</p>
+            <p>A borderline complication will not abruptly push coinsurance to the yearly out-of-pocket limit. Extra costs only grow substantially on genuinely severe stays, though they still track marked-up itemized charges.</p>
           </div>
         </div>
 
@@ -1702,7 +1702,7 @@ def main() -> None:
           <div class="party-col">
             <div class="party-name">Patient</div>
             <div class="party-verdict verdict-mid">Depends on stay length</div>
-            <p>Worse if you barely cross the line or stay a long time, because the sudden jump can push you toward your yearly cap and the hospital loses its financial reason to speed up discharge. Better on a short, intense stay where a few daily fees cost far less than a percentage of a huge itemized bill.</p>
+            <p>Worse when charges barely cross the line or a stay runs long, because the sudden jump can push costs toward the yearly cap and the hospital loses its financial reason to speed up discharge. Better on a short, intense stay where a few daily fees cost far less than a percentage of a large itemized bill.</p>
           </div>
         </div>
 
