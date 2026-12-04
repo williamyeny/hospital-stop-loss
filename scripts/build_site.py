@@ -480,26 +480,84 @@ def build_clean_record(s: dict) -> dict:
     }
 
 
-def sort_contracts(records: list[dict]) -> list[dict]:
-    """Place verified stop-loss contracts first (with claims-corroborated & featured cases at top)."""
-    featured_order = {184: 0, 140: 1, 180: 2, 255: 3, 48: 4, 70: 5, 227: 6, 154: 7}
-    cat_rank = {
-        "stop_loss_first_dollar": 0,
-        "stop_loss_excess_only": 1,
-        "stop_loss_to_per_diem": 2,
-        "case_rate_plus_per_diem": 3,
-        "tiered_per_diem": 4,
-        "implant_or_drug_carveout": 5,
+def build_stop_loss_slider_cfg(cat: str, base: float, thr: float, pct: float | None, pd: float | None, cap: float | None) -> dict:
+    min_c = max(10_000, int(round(thr * 0.45 / 5000.0)) * 5000)
+    if min_c >= thr:
+        min_c = max(5_000, int(thr * 0.5))
+    max_c = int(round(thr * 2.1 / 5000.0)) * 5000
+    if max_c <= thr:
+        max_c = int(thr * 2)
+    default_c = int(round(thr * 1.25 / 5000.0)) * 5000
+    if default_c <= thr:
+        default_c = int(thr + max(5000, round(thr * 0.15)))
+    if cat == "stop_loss_first_dollar":
+        return {
+            "mode": "charges_first_dollar",
+            "base_rate": base,
+            "threshold": thr,
+            "pct": pct,
+            "default_charges": default_c,
+            "min_charges": min_c,
+            "max_charges": max_c,
+            "max_cap": cap,
+        }
+    if cat == "stop_loss_excess_only":
+        return {
+            "mode": "charges_excess",
+            "base_rate": base,
+            "threshold": thr,
+            "pct": pct,
+            "default_charges": default_c,
+            "min_charges": min_c,
+            "max_charges": max_c,
+            "max_cap": cap,
+        }
+    return {
+        "mode": "charges_and_los",
+        "base_rate": base,
+        "threshold": thr,
+        "per_diem_rate": pd,
+        "default_charges": default_c,
+        "min_charges": min_c,
+        "max_charges": max_c,
+        "default_los": 5,
+        "max_cap": cap,
+    }
+
+
+def format_sl_rule_short(cat: str, thr: float, pct: float | None, pd: float | None) -> str:
+    t_int = int(round(thr))
+    if cat == "stop_loss_first_dollar":
+        return f"{fmt_pct_clean(float(pct or 0))} of full bill over ${t_int:,}"
+    if cat == "stop_loss_excess_only":
+        return f"+{fmt_pct_clean(float(pct or 0))} of charges over ${t_int:,}"
+    if cat == "stop_loss_to_per_diem":
+        return f"${int(round(pd or 0)):,}/day if charges reach ${t_int:,}"
+    return ""
+
+
+def sort_stop_loss_contracts(records: list[dict]) -> list[dict]:
+    """Place claims-corroborated and flagship contracts first, followed by diverse multi-procedure rules."""
+    priority_hospitals = {
+        ("oklahoma heart hospital", "aetna"): 0,
+        ("oklahoma heart hospital", "cigna"): 1,
+        ("temple health - chestnut hill hospital", "aetna"): 2,
+        ("deaconess illinois red bud regional hospital", "unitedhealthcare"): 3,
+        ("university of alabama hospital", "blue cross blue shield"): 4,
+        ("uchealth university of colorado hospital", "cigna"): 5,
+        ("university hospitals cleveland medical center", "aetna"): 6,
     }
 
     def key(r: dict):
+        pk = (r["hospital"].lower(), r["payer"].lower())
+        has_corrob = 0 if any(p.get("corrob") for p in r["procs"]) else 1
         return (
-            0 if r["id"] in featured_order else 1,
-            featured_order.get(r["id"], 99),
-            0 if r["is_stop_loss"] else 1,
-            0 if r["corroborated"] else 1,
-            cat_rank.get(r["category"], 9),
-            -r["delta"],
+            0 if pk in priority_hospitals else 1,
+            priority_hospitals.get(pk, 99),
+            has_corrob,
+            -len(r["procs"]),
+            r["threshold"],
+            r["hospital"],
         )
 
     return sorted(records, key=key)
@@ -508,29 +566,71 @@ def sort_contracts(records: list[dict]) -> list[dict]:
 def main() -> None:
     shocks_payload = json.loads((DATA_DIR / "verified_price_shocks.json").read_text())
     national = json.loads((DATA_DIR / "national_summary.json").read_text())
+    sl_raw = json.loads((DATA_DIR / "stop_loss_contracts.json").read_text())
+    sl_audit = json.loads((DATA_DIR / "stop_loss_audit_summary.json").read_text())
 
-    raw_shocks = shocks_payload["shocks"]
-    kept_raw = filter_clinical_realism(raw_shocks)
-    records = sort_contracts([build_clean_record(s) for s in kept_raw])
+    # Featured real-life contracts for the 3 stop-loss explainer sections
+    old_kept = [build_clean_record(s) for s in filter_clinical_realism(shocks_payload["shocks"])]
+    by_id = {r["id"]: r for r in old_kept}
+    case_first_dollar = by_id[184]   # Oklahoma Heart Hospital · Aetna · Coronary bypass
+    case_excess_only = by_id[180]    # Temple Health - Chestnut Hill Hospital · Aetna · Severe pneumonia
+    case_daily_switch = by_id[255]   # Deaconess Illinois Red Bud Regional Hospital · UnitedHealthcare · Severe pneumonia
 
-    # Pull exact featured real-life cases for sections 02, 03, 04
-    by_id = {r["id"]: r for r in records}
-    case_first_dollar = by_id[184]   # Oklahoma Heart Hospital (OK) · Aetna · Coronary bypass
-    case_excess_only = by_id[180]    # Temple Health - Chestnut Hill Hospital (PA) · Aetna · Severe pneumonia
-    case_daily_switch = by_id[255]   # Deaconess Illinois Red Bud Regional Hospital (IL) · UnitedHealthcare · Severe pneumonia
+    # Build compact interned lookup dataset from all 1,331 verified stop-loss contracts
+    sl_sorted = sort_stop_loss_contracts(sl_raw)
+    verb_idx: dict[str, int] = {}
+    verbatims: list[str] = []
+    url_idx: dict[str, int] = {}
+    urls: list[str] = []
+
+    def intern(val: str, mapping: dict[str, int], arr: list[str]) -> int:
+        if val not in mapping:
+            mapping[val] = len(arr)
+            arr.append(val)
+        return mapping[val]
+
+    compact_records = []
+    total_proc_rows = 0
+    for c in sl_sorted:
+        st = c["state"]
+        procs = c["procs"]
+        total_proc_rows += len(procs)
+        compact_records.append({
+            "id": c["id"],
+            "h": c["hospital"],
+            "ci": c["city"],
+            "st": st,
+            "sn": STATE_NAMES.get(st, st),
+            "sy": c["system"],
+            "ow": c["ownership"],
+            "py": c["payer"],
+            "pg": c["payer_group"],
+            "pl": c.get("plan", ""),
+            "cat": c["category"],
+            "rl": rule_type_label(c["category"]),
+            "rs": format_sl_rule_short(c["category"], c["threshold"], c["pct"], c["per_diem"]),
+            "th": c["threshold"],
+            "pc": c["pct"],
+            "pd": c["per_diem"],
+            "cp": c.get("max_cap"),
+            "dc": c.get("drg_count", len(procs)),
+            "fl": c.get("field", ""),
+            "up": c.get("updated", ""),
+            "ui": intern(c.get("mrf_url", ""), url_idx, urls),
+            "vi": intern(c.get("verbatim", ""), verb_idx, verbatims),
+            "pr": [
+                [p["code"], p["name"], p["group"], p["base"], p["med"], 1 if p.get("corrob") else 0]
+                for p in procs
+            ],
+        })
 
     nc = national["national_corpus"]
     sv = national["signal_vs_slop"]
     own = national["by_ownership_acute"]
     audit = national["shock_verification_audit"]
 
-    stop_loss_count = sum(1 for r in records if r["is_stop_loss"])
-    hospital_count = len({r["hospital"] for r in records})
-    state_count = len({r["state"] for r in records})
-
-    for_profit_pct = round(own["For-Profit"]["has_stoploss_concrete"] / own["For-Profit"]["hospitals"] * 100, 1)
-    nonprofit_pct = round(own["Nonprofit"]["has_stoploss_concrete"] / own["Nonprofit"]["hospitals"] * 100, 1)
-    govt_pct = round(own["Government"]["has_stoploss_concrete"] / own["Government"]["hospitals"] * 100, 1)
+    hospital_count = len({(c["h"].lower(), c["st"]) for c in compact_records})
+    state_count = len({c["st"] for c in compact_records})
 
     compact_national = {
         "national_corpus": {
@@ -561,16 +661,13 @@ def main() -> None:
         },
         "by_ownership_acute": own,
         "by_state": national["by_state"],
-        "verification_audit": {
-            "candidates_audited": audit["candidates_audited_by_neon"],
-            "verified_passed_full_dataset": audit["verified_passed"],
-            "clinically_verified_lookup_count": len(records),
-            "stop_loss_lookup_count": stop_loss_count,
-        },
+        "stop_loss_extraction_audit": sl_audit,
     }
 
     embedded_data = {
-        "records": records,
+        "records": compact_records,
+        "verbatims": verbatims,
+        "urls": urls,
         "featured": {
             "first_dollar": case_first_dollar,
             "excess_only": case_excess_only,
@@ -588,7 +685,7 @@ def main() -> None:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Extracting hospital stop-loss pricing from price-transparency documents</title>
-<meta name="description" content="How hospital stop-loss clauses override flat negotiated prices, interactive examples from real hospital contracts, and an open lookup of 295 verified rules across 38 states.">
+<meta name="description" content="How hospital stop-loss clauses override flat negotiated prices, interactive examples from real hospital contracts, and an open lookup of {len(compact_records):,} verified stop-loss contracts across {hospital_count} hospitals.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -779,9 +876,9 @@ def main() -> None:
   .case-top {{
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 8px 20px;
+    gap: 10px 20px;
     padding: 18px 24px;
     background: var(--surface-muted);
     border-bottom: 1px solid var(--border);
@@ -796,10 +893,60 @@ def main() -> None:
     color: var(--ink-2);
     margin-top: 2px;
   }}
+  .case-links {{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+  }}
   .case-source {{
     font-family: var(--sans);
-    font-size: 12px;
+    font-size: 13px;
     white-space: nowrap;
+  }}
+  .wording-btn {{
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--ink-2);
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 3px;
+    white-space: nowrap;
+  }}
+  .wording-btn:hover {{
+    color: var(--ink);
+    text-decoration-color: var(--ink);
+  }}
+  .wording-drawer {{
+    padding: 14px 24px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink);
+  }}
+  .wording-drawer.in-lookup {{
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }}
+  .wording-meta {{
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-bottom: 5px;
+  }}
+  .detail-actions {{
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
   }}
 
   .case-body {{
@@ -915,60 +1062,6 @@ def main() -> None:
     border: 2px solid var(--surface);
     box-shadow: 0 1px 3px rgba(36, 29, 24, 0.35);
     cursor: pointer;
-  }}
-
-  .raw-toggle {{
-    margin-top: 18px;
-    padding-top: 14px;
-    border-top: 1px solid var(--border);
-    font-size: 13.5px;
-    color: var(--ink-2);
-  }}
-  .raw-toggle summary {{
-    cursor: pointer;
-    color: var(--ink-2);
-    font-weight: 500;
-    list-style: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    user-select: none;
-  }}
-  .raw-toggle summary::-webkit-details-marker {{ display: none; }}
-  .raw-toggle summary::before {{
-    content: "+";
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    border: 1px solid var(--border-strong);
-    font-size: 13px;
-    line-height: 1;
-    color: var(--ink-2);
-  }}
-  .raw-toggle[open] summary::before {{
-    content: "−";
-    background: var(--ink);
-    color: var(--surface);
-    border-color: var(--ink);
-  }}
-  .raw-toggle summary:hover {{ color: var(--ink); }}
-  .raw-body {{
-    margin-top: 10px;
-    padding: 12px 14px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    font-size: 13px;
-    line-height: 1.55;
-    color: var(--ink);
-  }}
-  .raw-meta {{
-    font-size: 12px;
-    color: var(--ink-3);
-    margin-bottom: 6px;
   }}
 
   /* Party outcomes (Hospital / Insurer / Patient) */
@@ -1234,11 +1327,28 @@ def main() -> None:
   .detail-inner {{
     padding-top: 18px;
   }}
-  .detail-summary {{
-    margin: 0 0 16px;
-    font-size: 15px;
+  .proc-picker-row {{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 14px;
     color: var(--ink-2);
-    max-width: 780px;
+  }}
+  .proc-picker-row label {{
+    font-weight: 500;
+    color: var(--ink);
+  }}
+  .proc-picker-row select {{
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 7px 10px;
+    max-width: 100%;
   }}
   .detail-foot {{
     display: flex;
@@ -1372,7 +1482,14 @@ def main() -> None:
               <div class="case-name">Real example: Geisinger ProvenCare</div>
               <div class="case-sub">Geisinger Health Plan · Coronary artery bypass surgery</div>
             </div>
-            <a class="case-source" href="https://pubmed.ncbi.nlm.nih.gov/17893498/" target="_blank" rel="noopener noreferrer">Published study ↗</a>
+            <div class="case-links">
+              <a class="case-source" href="https://pubmed.ncbi.nlm.nih.gov/17893498/" target="_blank" rel="noopener noreferrer">Published study ↗</a>
+              <button type="button" class="wording-btn" data-wording-for="wording-none" aria-expanded="false">See actual wording ▾</button>
+            </div>
+          </div>
+          <div class="wording-drawer" id="wording-none" hidden>
+            <div class="wording-meta">Source: Annals of Surgery (2007)</div>
+            <div>Geisinger ProvenCare charges a single fixed package fee for elective coronary artery bypass surgery, covering preoperative care, the hospital stay, and 90 days of related complications with no extra outlier bill. Plotted using a $41,758 flat rate to match the Oklahoma Heart Hospital example below.</div>
           </div>
           <div class="case-body" id="widget-none"></div>
         </div>
@@ -1415,7 +1532,14 @@ def main() -> None:
               <div class="case-name">Real example: {html_lib.escape(case_first_dollar["hospital"])}</div>
               <div class="case-sub">{html_lib.escape(case_first_dollar["payer"])} · {html_lib.escape(case_first_dollar["procedure"])} · Past median paid: ${int(round(case_first_dollar["median_allowed"])):,}</div>
             </div>
-            <a class="case-source" href="{html_lib.escape(case_first_dollar["mrf_url"])}" target="_blank" rel="noopener noreferrer">Official price file ↗</a>
+            <div class="case-links">
+              <a class="case-source" href="{html_lib.escape(case_first_dollar["mrf_url"])}" target="_blank" rel="noopener noreferrer">Official price file ↗</a>
+              <button type="button" class="wording-btn" data-wording-for="wording-first-dollar" aria-expanded="false">See actual wording ▾</button>
+            </div>
+          </div>
+          <div class="wording-drawer" id="wording-first-dollar" hidden>
+            <div class="wording-meta">From hospital file (<code>{html_lib.escape(case_first_dollar["mrf_field"] or "notes")}</code>)</div>
+            <div>"{html_lib.escape(case_first_dollar["verbatim"])}"</div>
           </div>
           <div class="case-body" id="widget-first-dollar"></div>
         </div>
@@ -1458,7 +1582,14 @@ def main() -> None:
               <div class="case-name">Real example: {html_lib.escape(case_excess_only["hospital"])}</div>
               <div class="case-sub">{html_lib.escape(case_excess_only["payer"])} · {html_lib.escape(case_excess_only["procedure"])}</div>
             </div>
-            <a class="case-source" href="{html_lib.escape(case_excess_only["mrf_url"])}" target="_blank" rel="noopener noreferrer">Official price file ↗</a>
+            <div class="case-links">
+              <a class="case-source" href="{html_lib.escape(case_excess_only["mrf_url"])}" target="_blank" rel="noopener noreferrer">Official price file ↗</a>
+              <button type="button" class="wording-btn" data-wording-for="wording-excess" aria-expanded="false">See actual wording ▾</button>
+            </div>
+          </div>
+          <div class="wording-drawer" id="wording-excess" hidden>
+            <div class="wording-meta">From hospital file (<code>{html_lib.escape(case_excess_only["mrf_field"] or "notes")}</code>)</div>
+            <div>"{html_lib.escape(case_excess_only["verbatim"])}"</div>
           </div>
           <div class="case-body" id="widget-excess"></div>
         </div>
@@ -1501,7 +1632,14 @@ def main() -> None:
               <div class="case-name">Real example: {html_lib.escape(case_daily_switch["hospital"])}</div>
               <div class="case-sub">{html_lib.escape(case_daily_switch["payer"])} · {html_lib.escape(case_daily_switch["procedure"])}</div>
             </div>
-            <a class="case-source" href="{html_lib.escape(case_daily_switch["mrf_url"])}" target="_blank" rel="noopener noreferrer">Official price file ↗</a>
+            <div class="case-links">
+              <a class="case-source" href="{html_lib.escape(case_daily_switch["mrf_url"])}" target="_blank" rel="noopener noreferrer">Official price file ↗</a>
+              <button type="button" class="wording-btn" data-wording-for="wording-daily" aria-expanded="false">See actual wording ▾</button>
+            </div>
+          </div>
+          <div class="wording-drawer" id="wording-daily" hidden>
+            <div class="wording-meta">From hospital file (<code>{html_lib.escape(case_daily_switch["mrf_field"] or "notes")}</code>)</div>
+            <div>"{html_lib.escape(case_daily_switch["verbatim"])}"</div>
           </div>
           <div class="case-body" id="widget-daily"></div>
         </div>
@@ -1570,9 +1708,9 @@ def main() -> None:
         <div class="sort-wrap">
           <label for="f-sort">Sort by</label>
           <select id="f-sort">
-            <option value="featured">Stop-loss first</option>
-            <option value="delta">Largest bill increase</option>
-            <option value="base_asc">Lowest listed flat price</option>
+            <option value="featured">Featured</option>
+            <option value="thr_asc">Lowest threshold</option>
+            <option value="thr_desc">Highest threshold</option>
             <option value="hospital">Hospital name (A–Z)</option>
           </select>
         </div>
@@ -1626,9 +1764,54 @@ def main() -> None:
 <script>
 (function() {{
   const DATA = JSON.parse(document.getElementById("app-data").textContent);
-  const RECORDS = DATA.records;
+  const VERBATIMS = DATA.verbatims;
+  const URLS = DATA.urls;
+  const RECORDS = DATA.records.map(c => ({{
+    id: c.id,
+    hospital: c.h,
+    city: c.ci,
+    state: c.st,
+    state_name: c.sn,
+    system: c.sy,
+    ownership: c.ow,
+    payer: c.py,
+    payer_group: c.pg,
+    plan: c.pl,
+    category: c.cat,
+    rule_label: c.rl,
+    rule_short: c.rs,
+    threshold: c.th,
+    pct: c.pc,
+    per_diem: c.pd,
+    max_cap: c.cp,
+    drg_count: c.dc,
+    mrf_field: c.fl,
+    mrf_updated: c.up,
+    mrf_url: URLS[c.ui] || "",
+    verbatim: VERBATIMS[c.vi] || "",
+    procs: c.pr.map(p => ({{
+      code: p[0],
+      name: p[1],
+      group: p[2],
+      base: p[3],
+      med: p[4],
+      corrob: Boolean(p[5]),
+    }})),
+  }}));
   const FEATURED = DATA.featured;
   const NATIONAL = DATA.national;
+
+  // Wire featured card "See actual wording" toggles
+  document.querySelectorAll(".wording-btn[data-wording-for]").forEach(btn => {{
+    btn.addEventListener("click", () => {{
+      const drawer = document.getElementById(btn.dataset.wordingFor);
+      if (!drawer) return;
+      const open = drawer.hidden;
+      drawer.hidden = !open;
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.textContent = open ? "Hide actual wording ▴" : "See actual wording ▾";
+    }});
+  }});
 
   function fmtMoney(n) {{
     if (n == null || isNaN(n)) return "—";
@@ -1709,8 +1892,8 @@ def main() -> None:
       const maxX = cfg.max_charges;
       const step = maxX - minX > 600000 ? 10000 : (maxX - minX > 200000 ? 5000 : 1000);
       return {{
-        xLabel: "Hospital billed charges (sticker price) →",
-        sliderLabel: "Hospital billed charges",
+        xLabel: "Hospital sticker price →",
+        sliderLabel: "Hospital sticker price",
         minX,
         maxX,
         step,
@@ -1912,16 +2095,6 @@ def main() -> None:
       </div>
     ` : "";
 
-    const verbatimHtml = opts.verbatim ? `
-      <details class="raw-toggle">
-        <summary>See raw data</summary>
-        <div class="raw-body">
-          <div class="raw-meta">${{esc(opts.rawLabel || "Source column")}}: <code>${{esc(opts.mrfField || "notes")}}</code></div>
-          <div>${{opts.rawUnquoted ? esc(opts.verbatim) : '"' + esc(opts.verbatim) + '"'}}</div>
-        </div>
-      </details>
-    ` : "";
-
     const showNote = cfg.mode !== "flat_only";
 
     container.innerHTML = `
@@ -1951,7 +2124,6 @@ def main() -> None:
           ${{showNote ? '<div class="readout-note" data-status-note></div>' : ''}}
         </div>
       </div>
-      ${{verbatimHtml}}
     `;
 
     const svgEl = container.querySelector(".chart-svg");
@@ -2063,43 +2235,25 @@ def main() -> None:
       max_charges: 200000,
       default_charges: 110000,
     }},
-    {{
-      fixedMaxY: 130000,
-      verbatim: "Geisinger ProvenCare charges a single fixed package fee for elective coronary artery bypass surgery, covering preoperative care, the hospital stay, and 90 days of related complications with no extra outlier bill. Plotted using a $41,758 flat rate to match the Oklahoma Heart Hospital example below.",
-      mrfField: "Annals of Surgery (2007)",
-      rawLabel: "Source",
-      rawUnquoted: true,
-    }}
+    {{ fixedMaxY: 130000 }}
   );
 
   mountInteractiveWidget(
     document.getElementById("widget-first-dollar"),
     FEATURED.first_dollar.cfg,
-    {{
-      fixedMaxY: 130000,
-      medianAllowed: FEATURED.first_dollar.median_allowed,
-      verbatim: FEATURED.first_dollar.verbatim,
-      mrfField: FEATURED.first_dollar.mrf_field,
-    }}
+    {{ fixedMaxY: 130000 }}
   );
 
   mountInteractiveWidget(
     document.getElementById("widget-excess"),
     FEATURED.excess_only.cfg,
-    {{
-      verbatim: FEATURED.excess_only.verbatim,
-      mrfField: FEATURED.excess_only.mrf_field,
-    }}
+    {{}}
   );
 
   mountInteractiveWidget(
     document.getElementById("widget-daily"),
     FEATURED.daily_switch.cfg,
-    {{
-      fixedMaxY: 80000,
-      verbatim: FEATURED.daily_switch.verbatim,
-      mrfField: FEATURED.daily_switch.mrf_field,
-    }}
+    {{ fixedMaxY: 80000 }}
   );
 
   // ---------------- LOOKUP SECTION ----------------
@@ -2113,23 +2267,87 @@ def main() -> None:
   const statusEl = document.getElementById("lookup-status");
   const loadMoreEl = document.getElementById("load-more-wrap");
 
+  function buildSliderCfgFor(rec, proc) {{
+    const thr = rec.threshold;
+    let minC = Math.max(10000, Math.round((thr * 0.45) / 5000) * 5000);
+    if (minC >= thr) minC = Math.max(5000, Math.floor(thr * 0.5));
+    let maxC = Math.round((thr * 2.1) / 5000) * 5000;
+    if (maxC <= thr) maxC = Math.ceil(thr * 2);
+    let defC = Math.round((thr * 1.25) / 5000) * 5000;
+    if (defC <= thr) defC = Math.ceil(thr + Math.max(5000, thr * 0.15));
+    if (rec.category === "stop_loss_first_dollar") {{
+      return {{
+        mode: "charges_first_dollar",
+        base_rate: proc.base,
+        threshold: thr,
+        pct: rec.pct,
+        default_charges: defC,
+        min_charges: minC,
+        max_charges: maxC,
+        max_cap: rec.max_cap,
+      }};
+    }}
+    if (rec.category === "stop_loss_excess_only") {{
+      return {{
+        mode: "charges_excess",
+        base_rate: proc.base,
+        threshold: thr,
+        pct: rec.pct,
+        default_charges: defC,
+        min_charges: minC,
+        max_charges: maxC,
+        max_cap: rec.max_cap,
+      }};
+    }}
+    return {{
+      mode: "charges_and_los",
+      base_rate: proc.base,
+      threshold: thr,
+      per_diem_rate: rec.per_diem,
+      default_charges: defC,
+      min_charges: minC,
+      max_charges: maxC,
+      default_los: 5,
+      max_cap: rec.max_cap,
+    }};
+  }}
+
+  function pickDisplayProc(rec, procGroupFilter, query) {{
+    if (procGroupFilter) {{
+      const match = rec.procs.find(p => p.group === procGroupFilter);
+      if (match) return match;
+    }}
+    if (query) {{
+      const qMatch = rec.procs.find(p => p.name.toLowerCase().includes(query) || p.group.toLowerCase().includes(query) || p.code === query);
+      if (qMatch) return qMatch;
+    }}
+    return rec.procs[0];
+  }}
+
   // Populate filter dropdowns
   const stateCounts = {{}};
+  const stateNames = {{}};
   const procCounts = {{}};
   const payerCounts = {{}};
   RECORDS.forEach(r => {{
     stateCounts[r.state] = (stateCounts[r.state] || 0) + 1;
-    procCounts[r.procedure_group] = (procCounts[r.procedure_group] || 0) + 1;
+    stateNames[r.state] = r.state_name;
     payerCounts[r.payer_group] = (payerCounts[r.payer_group] || 0) + 1;
+    const seenPG = new Set();
+    r.procs.forEach(p => {{
+      if (!seenPG.has(p.group)) {{
+        seenPG.add(p.group);
+        procCounts[p.group] = (procCounts[p.group] || 0) + 1;
+      }}
+    }});
   }});
 
   Object.keys(stateCounts)
-    .sort((a, b) => (RECORDS.find(r => r.state === a).state_name).localeCompare(RECORDS.find(r => r.state === b).state_name))
+    .sort((a, b) => stateNames[a].localeCompare(stateNames[b]))
     .forEach(st => {{
-      const name = RECORDS.find(r => r.state === st).state_name;
       const opt = document.createElement("option");
       opt.value = st;
-      opt.textContent = `${{name}} (${{stateCounts[st]}})`;
+      opt.textContent = `${{stateNames[st]}} (${{stateCounts[st]}})`;
       stateSelect.appendChild(opt);
     }});
 
@@ -2152,28 +2370,26 @@ def main() -> None:
     }});
 
   const ruleOptions = [
-    {{ key: "all", label: "All rules", count: RECORDS.length }},
-    {{ key: "stop_loss_all", label: "All stop-loss", count: RECORDS.filter(r => r.is_stop_loss).length }},
+    {{ key: "all", label: "All stop-loss", count: RECORDS.length }},
     {{ key: "stop_loss_first_dollar", label: "Percentage of the full bill", count: RECORDS.filter(r => r.category === "stop_loss_first_dollar").length }},
     {{ key: "stop_loss_excess_only", label: "Percentage above the threshold", count: RECORDS.filter(r => r.category === "stop_loss_excess_only").length }},
     {{ key: "stop_loss_to_per_diem", label: "Switch to a daily rate", count: RECORDS.filter(r => r.category === "stop_loss_to_per_diem").length }},
-    {{ key: "other_overrides", label: "Extra-day & implant rules", count: RECORDS.filter(r => !r.is_stop_loss).length }},
   ];
 
   let activeRule = "all";
-  let shownLimit = 15;
+  let shownLimit = 20;
   const openIds = new Set();
 
   function renderRulePills() {{
     pillsWrap.innerHTML = ruleOptions.map(o => `
       <button type="button" class="rule-pill${{o.key === activeRule ? " active" : ""}}" data-rule="${{o.key}}">
-        ${{esc(o.label)}}<span class="pill-count">${{o.count}}</span>
+        ${{esc(o.label)}}<span class="pill-count">${{o.count.toLocaleString("en-US")}}</span>
       </button>
     `).join("");
     pillsWrap.querySelectorAll(".rule-pill").forEach(btn => {{
       btn.addEventListener("click", () => {{
         activeRule = btn.dataset.rule;
-        shownLimit = 15;
+        shownLimit = 20;
         renderRulePills();
         renderLookup();
       }});
@@ -2188,23 +2404,22 @@ def main() -> None:
 
     let rows = RECORDS.filter(r => {{
       if (st && r.state !== st) return false;
-      if (pr && r.procedure_group !== pr) return false;
+      if (pr && !r.procs.some(p => p.group === pr)) return false;
       if (py && r.payer_group !== py) return false;
-      if (activeRule === "stop_loss_all" && !r.is_stop_loss) return false;
-      if (activeRule === "other_overrides" && r.is_stop_loss) return false;
-      if (activeRule !== "all" && activeRule !== "stop_loss_all" && activeRule !== "other_overrides" && r.category !== activeRule) return false;
+      if (activeRule !== "all" && r.category !== activeRule) return false;
       if (q) {{
-        const hay = `${{r.hospital}} ${{r.city}} ${{r.state}} ${{r.state_name}} ${{r.system}} ${{r.payer}} ${{r.procedure}} ${{r.code}} ${{r.rule_label}}`.toLowerCase();
+        const procText = r.procs.map(p => `${{p.name}} ${{p.group}} ${{p.code}}`).join(" ");
+        const hay = `${{r.hospital}} ${{r.city}} ${{r.state}} ${{r.state_name}} ${{r.system}} ${{r.payer}} ${{r.rule_label}} ${{procText}}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }}
       return true;
     }});
 
     const sortMode = sortSelect.value;
-    if (sortMode === "delta") {{
-      rows = rows.slice().sort((a, b) => b.delta - a.delta);
-    }} else if (sortMode === "base_asc") {{
-      rows = rows.slice().sort((a, b) => a.base - b.base);
+    if (sortMode === "thr_asc") {{
+      rows = rows.slice().sort((a, b) => a.threshold - b.threshold);
+    }} else if (sortMode === "thr_desc") {{
+      rows = rows.slice().sort((a, b) => b.threshold - a.threshold);
     }} else if (sortMode === "hospital") {{
       rows = rows.slice().sort((a, b) => a.hospital.localeCompare(b.hospital));
     }}
@@ -2212,11 +2427,14 @@ def main() -> None:
   }}
 
   function renderLookup() {{
+    const q = searchInput.value.trim().toLowerCase();
+    const pr = procSelect.value;
     const rows = getFiltered();
     const visible = rows.slice(0, shownLimit);
+    const uniqHosp = new Set(rows.map(r => `${{r.hospital.toLowerCase()}}|${{r.state}}`)).size;
     statusEl.textContent = rows.length === 0
       ? "No matching contracts"
-      : `Showing ${{visible.length}} of ${{rows.length}} matching ${{rows.length === 1 ? "contract" : "contracts"}}`;
+      : `Showing ${{visible.length}} of ${{rows.length.toLocaleString("en-US")}} stop-loss ${{rows.length === 1 ? "contract" : "contracts"}} across ${{uniqHosp.toLocaleString("en-US")}} ${{uniqHosp === 1 ? "hospital" : "hospitals"}}`;
 
     if (rows.length === 0) {{
       listEl.innerHTML = `<div class="empty-state">No contracts match those filters. <button type="button" class="btn btn-secondary" id="btn-reset-filters" style="margin-left:10px;padding:7px 14px;font-size:13.5px;">Reset filters</button></div>`;
@@ -2229,7 +2447,7 @@ def main() -> None:
           procSelect.value = "";
           payerSelect.value = "";
           activeRule = "all";
-          shownLimit = 15;
+          shownLimit = 20;
           renderRulePills();
           renderLookup();
         }});
@@ -2239,9 +2457,19 @@ def main() -> None:
 
     listEl.innerHTML = visible.map(r => {{
       const isOpen = openIds.has(r.id);
+      const activeProc = pickDisplayProc(r, pr, q);
       const locText = [r.city, r.state].filter(Boolean).join(", ");
       const ownTag = r.ownership && r.ownership !== "Unknown" ? ` · ${{r.ownership}}` : "";
-      const medTag = r.corroborated && r.median_allowed ? ` · Past median paid: ${{fmtMoney(r.median_allowed)}}` : "";
+      const medTag = activeProc.corrob && activeProc.med ? ` · Past median paid: ${{fmtMoney(activeProc.med)}}` : "";
+      const extraProcNote = r.procs.length > 1 ? ` (+${{r.procs.length - 1}} more)` : "";
+      const pickerHtml = r.procs.length > 1 ? `
+        <div class="proc-picker-row">
+          <label for="pp-${{r.id}}">Procedure</label>
+          <select id="pp-${{r.id}}" data-proc-picker>
+            ${{r.procs.map((p, idx) => `<option value="${{idx}}"${{p.code === activeProc.code ? " selected" : ""}}>${{esc(p.name)}} (${{fmtMoney(p.base)}} flat)</option>`).join("")}}
+          </select>
+        </div>
+      ` : "";
       return `
         <div class="contract-item${{isOpen ? " open" : ""}}" data-id="${{r.id}}">
           <button type="button" class="contract-trigger" aria-expanded="${{isOpen ? "true" : "false"}}">
@@ -2250,23 +2478,30 @@ def main() -> None:
               <div class="c-loc">${{esc(locText)}}${{esc(ownTag)}}</div>
             </div>
             <div>
-              <div class="c-proc">${{esc(r.procedure)}}</div>
+              <div class="c-proc">${{esc(activeProc.name)}}${{esc(extraProcNote)}}</div>
               <div class="c-payer">${{esc(r.payer)}}${{esc(medTag)}}</div>
             </div>
             <div class="c-price-col">
-              <div class="c-base">${{fmtMoney(r.base)}} flat</div>
+              <div class="c-base">${{fmtMoney(activeProc.base)}} flat</div>
               <div class="c-rule-short">${{esc(r.rule_short)}}</div>
-              <span class="c-badge${{r.is_stop_loss ? " stop-loss" : ""}}">${{esc(r.rule_label)}}</span>
+              <span class="c-badge stop-loss">${{esc(r.rule_label)}}</span>
             </div>
             <span class="c-plus" aria-hidden="true">${{isOpen ? "−" : "+"}}</span>
           </button>
           <div class="contract-detail">
             <div class="detail-inner">
-              <p class="detail-summary">${{esc(r.summary)}}</p>
+              ${{pickerHtml}}
               <div class="detail-widget" data-widget-id="${{r.id}}"></div>
               <div class="detail-foot">
                 <span>${{r.mrf_updated ? "File updated " + esc(r.mrf_updated) : ""}}</span>
-                ${{r.mrf_url ? `<a href="${{esc(r.mrf_url)}}" target="_blank" rel="noopener noreferrer">Official price file ↗</a>` : ""}}
+                <div class="detail-actions">
+                  <button type="button" class="wording-btn" data-lookup-wording aria-expanded="false">See actual wording ▾</button>
+                  ${{r.mrf_url ? `<a href="${{esc(r.mrf_url)}}" target="_blank" rel="noopener noreferrer">Official price file ↗</a>` : ""}}
+                </div>
+              </div>
+              <div class="wording-drawer in-lookup" data-lookup-drawer hidden>
+                <div class="wording-meta">From hospital file (<code>${{esc(r.mrf_field || "notes")}}</code>)</div>
+                <div>"${{esc(r.verbatim)}}"</div>
               </div>
             </div>
           </div>
@@ -2274,25 +2509,46 @@ def main() -> None:
       `;
     }}).join("");
 
-    // Wire expanders and lazily mount chart on open
+    // Wire expanders, procedure pickers, wording toggles, and lazily mount chart on open
     listEl.querySelectorAll(".contract-item").forEach(item => {{
       const id = Number(item.dataset.id);
       const rec = RECORDS.find(x => x.id === id);
       const btn = item.querySelector(".contract-trigger");
       const plus = item.querySelector(".c-plus");
       const widgetHost = item.querySelector(".detail-widget");
+      const picker = item.querySelector("[data-proc-picker]");
+      const wBtn = item.querySelector("[data-lookup-wording]");
+      const wDrawer = item.querySelector("[data-lookup-drawer]");
+
+      function mountForProc(proc) {{
+        const cfg = buildSliderCfgFor(rec, proc);
+        mountInteractiveWidget(widgetHost, cfg, {{
+          compact: true,
+          fixedMaxY: cfg.mode === "charges_and_los" ? Math.max(cfg.base_rate * 1.4, 14 * cfg.per_diem_rate) : null,
+        }});
+      }}
 
       function ensureMounted() {{
         if (!widgetHost.dataset.mounted) {{
           widgetHost.dataset.mounted = "1";
-          mountInteractiveWidget(widgetHost, rec.cfg, {{
-            compact: true,
-            fixedMaxY: rec.cfg.mode === "charges_and_los" ? Math.max(rec.cfg.base_rate * 1.4, 14 * rec.cfg.per_diem_rate) : null,
-            medianAllowed: rec.corroborated ? rec.median_allowed : null,
-            verbatim: rec.verbatim,
-            mrfField: rec.mrf_field,
-          }});
+          const initialProc = picker ? rec.procs[Number(picker.value)] : pickDisplayProc(rec, pr, q);
+          mountForProc(initialProc);
         }}
+      }}
+
+      if (picker) {{
+        picker.addEventListener("change", () => {{
+          mountForProc(rec.procs[Number(picker.value)]);
+        }});
+      }}
+
+      if (wBtn && wDrawer) {{
+        wBtn.addEventListener("click", () => {{
+          const open = wDrawer.hidden;
+          wDrawer.hidden = !open;
+          wBtn.setAttribute("aria-expanded", open ? "true" : "false");
+          wBtn.textContent = open ? "Hide actual wording ▴" : "See actual wording ▾";
+        }});
       }}
 
       if (openIds.has(id)) ensureMounted();
@@ -2313,9 +2569,9 @@ def main() -> None:
 
     if (rows.length > visible.length) {{
       const rem = rows.length - visible.length;
-      loadMoreEl.innerHTML = `<button type="button" class="btn btn-secondary" id="btn-load-more">Show more contracts (${{rem}} remaining)</button>`;
+      loadMoreEl.innerHTML = `<button type="button" class="btn btn-secondary" id="btn-load-more">Show more contracts (${{rem.toLocaleString("en-US")}} remaining)</button>`;
       document.getElementById("btn-load-more").addEventListener("click", () => {{
-        shownLimit += 25;
+        shownLimit += 30;
         renderLookup();
       }});
     }} else {{
@@ -2323,10 +2579,10 @@ def main() -> None:
     }}
   }}
 
-  searchInput.addEventListener("input", () => {{ shownLimit = 15; renderLookup(); }});
-  stateSelect.addEventListener("change", () => {{ shownLimit = 15; renderLookup(); }});
-  procSelect.addEventListener("change", () => {{ shownLimit = 15; renderLookup(); }});
-  payerSelect.addEventListener("change", () => {{ shownLimit = 15; renderLookup(); }});
+  searchInput.addEventListener("input", () => {{ shownLimit = 20; renderLookup(); }});
+  stateSelect.addEventListener("change", () => {{ shownLimit = 20; renderLookup(); }});
+  procSelect.addEventListener("change", () => {{ shownLimit = 20; renderLookup(); }});
+  payerSelect.addEventListener("change", () => {{ shownLimit = 20; renderLookup(); }});
   sortSelect.addEventListener("change", () => {{ renderLookup(); }});
 
   renderRulePills();
@@ -2353,22 +2609,30 @@ def main() -> None:
 
   document.getElementById("btn-dl-csv").addEventListener("click", () => {{
     const cols = [
-      "id", "hospital", "city", "state", "system", "ownership",
-      "payer", "plan", "code_type", "code", "procedure", "procedure_group",
-      "category", "rule_label", "rule_short", "base", "compiled", "delta",
-      "delta_pct", "threshold", "median_allowed", "reported_count",
-      "mrf_field", "mrf_updated", "mrf_url", "summary", "verbatim"
+      "contract_id", "hospital", "city", "state", "health_system", "ownership",
+      "payer", "payer_group", "plan", "billing_code", "procedure", "procedure_group",
+      "rule_type", "category", "listed_flat_price", "stop_loss_threshold",
+      "stop_loss_pct", "stop_loss_per_diem", "past_median_paid",
+      "mrf_field", "mrf_updated", "mrf_url", "verbatim_clause"
     ];
     const lines = [cols.join(",")];
     RECORDS.forEach(r => {{
-      lines.push(cols.map(c => csvCell(r[c])).join(","));
+      r.procs.forEach(p => {{
+        lines.push([
+          r.id, r.hospital, r.city, r.state, r.system, r.ownership,
+          r.payer, r.payer_group, r.plan, p.code, p.name, p.group,
+          r.rule_label, r.category, p.base, r.threshold,
+          r.pct == null ? "" : r.pct, r.per_diem == null ? "" : r.per_diem,
+          p.med == null ? "" : p.med, r.mrf_field, r.mrf_updated, r.mrf_url, r.verbatim
+        ].map(csvCell).join(","));
+      }});
     }});
-    triggerDownload("hospital_stop_loss_verified_contracts.csv", lines.join("\\n"), "text/csv;charset=utf-8");
+    triggerDownload("hospital_stop_loss_contracts.csv", lines.join("\\n"), "text/csv;charset=utf-8");
   }});
 
   document.getElementById("btn-dl-json").addEventListener("click", () => {{
     triggerDownload(
-      "hospital_stop_loss_verified_contracts.json",
+      "hospital_stop_loss_contracts.json",
       JSON.stringify(RECORDS, null, 2),
       "application/json;charset=utf-8"
     );
@@ -2390,7 +2654,7 @@ def main() -> None:
     out_path = SITE_DIR / "index.html"
     out_path.write_text(html_doc, encoding="utf-8")
     size_kb = out_path.stat().st_size / 1024
-    print(f"Built {out_path} ({size_kb:.1f} KB) with {len(records)} verified contracts ({stop_loss_count} stop-loss).")
+    print(f"Built {out_path} ({size_kb:.1f} KB) with {len(compact_records):,} stop-loss contracts ({total_proc_rows:,} procedures across {hospital_count} hospitals in {state_count} states).")
 
 
 if __name__ == "__main__":

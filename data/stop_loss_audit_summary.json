@@ -1,0 +1,96 @@
+{
+  "unique_contracts": 4629,
+  "expanded_procedure_rows": 13477,
+  "unique_hospitals": 434,
+  "states_covered": 34,
+  "categories": {
+    "stop_loss_first_dollar": 1104,
+    "stop_loss_excess_only": 3433,
+    "stop_loss_to_per_diem": 92
+  },
+  "claims_corroborated_contracts": 7,
+  "neon_qa": {
+    "audited": 200,
+    "passed": 188,
+    "precision_pct": 94.0,
+    "failed_samples": [
+      {
+        "sig": "The outlier payment amount is calculated as the billed amount minus the DRG reimbursement amount ($345,594.43) where the difference is multiplied by the percent of outlier that is reimbursed (60%). If the calculated outlier amount is greater than 0, it is added to the reimbursement total.",
+        "template": "The outlier payment amount is calculated as the billed amount minus the DRG reimbursement amount (<USD>) where the difference is multiplied by the percent of outlier that is reimbursed (<PCT>). If the calculated outlier amount is greater than 0, it is added to the reimbursement total.",
+        "pass": false,
+        "issue": "Threshold ($345,594.43) is the DRG reimbursement amount, which varies per DRG rather than being a fixed billed-charges stop-loss threshold."
+      },
+      {
+        "sig": "The outlier payment amount is calculated as the billed amount minus the DRG reimbursement amount ($47,875) where the difference is multiplied by the percent of outlier that is reimbursed (84%). If the calculated outlier amount is greater than 0, it is added to the reimbursement total.",
+        "template": "The outlier payment amount is calculated as the billed amount minus the DRG reimbursement amount (<USD>) where the difference is multiplied by the percent of outlier that is reimbursed (<PCT>). If the calculated outlier amount is greater than 0, it is added to the reimbursement total.",
+        "pass": false,
+        "issue": "Threshold ($47,875) is the DRG reimbursement amount, which varies per DRG rather than being a fixed stop-loss threshold"
+      },
+      {
+        "sig": "The outlier payment amount is calculated as the billed amount minus the DRG reimbursement amount ($85,672.31) where the difference is multiplied by the percent of outlier that is reimbursed (84%). If the calculated outlier amount is greater than 0, it is added to the reimbursement total.",
+        "template": "The outlier payment amount is calculated as the billed amount minus the DRG reimbursement amount (<USD>) where the difference is multiplied by the percent of outlier that is reimbursed (<PCT>). If the calculated outlier amount is greater than 0, it is added to the reimbursement total.",
+        "pass": false,
+        "issue": "Threshold ($85,672.31) is the DRG reimbursement amount, which varies per DRG rather than being a fixed stop-loss threshold"
+      },
+      {
+        "sig": "The outlier payment amount is calculated as the billed amount minus the DRG reimbursement amount ($62,965.20) where the difference is multiplied by the percent of outlier that is reimbursed (84%). If the calculated outlier amount is greater than 0, it is added to the reimbursement total.",
+        "template": "The outlier payment amount is calculated as the billed amount minus the DRG reimbursement amount (<USD>) where the difference is multiplied by the percent of outlier that is reimbursed (<PCT>). If the calculated outlier amount is greater than 0, it is added to the reimbursement total.",
+        "pass": false,
+        "issue": "Threshold ($62,965.20) is the DRG reimbursement amount, which varies per DRG rather than being a fixed stop-loss threshold"
+      },
+      {
+        "sig": "If total billed charges for a continuous acute inpatient stay exceed $82,680 (\"Threshold\"), Hospital will be reimbursed at a per diem of $2,590 after the day the Threshold is met.",
+        "template": "If total billed charges for a continuous acute inpatient stay exceed <USD> (\"Threshold\"), Hospital will be reimbursed at a per diem of <USD> after the day the Threshold is met.",
+        "pass": false,
+        "issue": "Per diem applies only after the day the threshold is met rather than switching the entire stay to a per diem rate"
+      },
+      {
+        "sig": "The outlier payment amount is calculated as the billed amount minus the DRG reimbursement amount ($3,475,164.89) where the difference is multiplied by the percent of outlier that is reimbursed (65%). If the calculated outlier amount is greater than 0, it is added to the reimbursement total.",
+        "template": "The outlier payment amount is calculated as the billed amount minus the DRG reimbursement amount (<USD>) where the difference is multiplied by the percent of outlier that is reimbursed (<PCT>). If the calculated outlier amount is greater than 0, it is added to the reimbursement total.",
+        "pass": false,
+        "issue": "Extracted threshold is the DRG reimbursement amount (varies per DRG), not a fixed billed-charges stop-loss threshold."
+      },
+      {
+        "sig": "The outlier payment amount is calculated as the billed amount minus the DRG reimbursement amount ($194,062.91) where the difference is multiplied by the percent of outlier that is reimbursed (65%). If the calculated outlier amount is greater than 0, it is added to the reimbursement total.",
+        "template": "The outlier payment amount is calculated as the billed amount minus the DRG reimbursement amount (<USD>) where the difference is multiplied by the percent of outlier that is reimbursed (<PCT>). If the calculated outlier amount is greater than 0, it is added to the reimbursement total.",
+        "pass": false,
+        "issue": "Extracted threshold is the DRG reimbursement amount (varies per DRG), not a fixed billed-charges stop-loss threshold."
+      },
+      {
+        "sig": "The outlier payment amount is calculated as the adjusted billed amount minus the DRG reimbursement amount ($95,332.15) where the difference is multiplied by the percent of outlier that is reimbursed (70%). If the calculated outlier amount is greater than 0, it is added to the reimbursement total. To calculate the adjusted billed amount, the following revenue codes and associated override costs are used: RC 0121 @ $10,000.",
+        "template": "The outlier payment amount is calculated as the adjusted billed amount minus the DRG reimbursement amount (<USD>) where the difference is multiplied by the percent of outlier that is reimbursed (<PCT>). If the calculated outlier amount is greater than 0, it is added to the reimbursement total. To calculate the adjusted billed amount, the following revenue codes and associated override costs are used: RC <INT> @ <USD>.",
+        "pass": false,
+        "issue": "Uses adjusted billed amount with revenue code override cost (RC 0121 @ $10,000), not pure billed charges"
+      },
+      {
+        "sig": "6 Day case rate | Threshold 190,000; 2nd $ @50% NTE 3600",
+        "template": "6 Day case rate | Threshold <INT>; 2nd $ @<PCT> NTE <INT>",
+        "pass": false,
+        "issue": "Uncaptured and ambiguous cap 'NTE 3600' modifies the stop-loss reimbursement"
+      },
+      {
+        "sig": "The outlier payment amount is calculated as the billed amount minus the DRG reimbursement amount ($141,652.75) where the difference is multiplied by the percent of outlier that is reimbursed (54.3%). If the calculated outlier amount is greater than 0, it is added to the reimbursement total.",
+        "template": "The outlier payment amount is calculated as the billed amount minus the DRG reimbursement amount (<USD>) where the difference is multiplied by the percent of outlier that is reimbursed (<PCT>). If the calculated outlier amount is greater than 0, it is added to the reimbursement total.",
+        "pass": false,
+        "issue": "Threshold is the DRG reimbursement amount, which varies per DRG rather than a fixed billed-charges stop-loss threshold"
+      },
+      {
+        "sig": "The outlier payment amount is calculated as the billed amount minus the DRG reimbursement amount ($126,450.38) where the difference is multiplied by the percent of outlier that is reimbursed (52.5%). If the calculated outlier amount is greater than 0, it is added to the reimbursement total.",
+        "template": "The outlier payment amount is calculated as the billed amount minus the DRG reimbursement amount (<USD>) where the difference is multiplied by the percent of outlier that is reimbursed (<PCT>). If the calculated outlier amount is greater than 0, it is added to the reimbursement total.",
+        "pass": false,
+        "issue": "Threshold is the DRG reimbursement amount, which varies per DRG rather than a fixed billed-charges stop-loss threshold"
+      },
+      {
+        "sig": "Payment will be 60% of total billed charges past Stop Loss Threshold of $920,556 and includes physician services | Transplant event beyond specified event period reimbursed at $5,744 per diem",
+        "template": "Payment will be <PCT> of total billed charges past Stop Loss Threshold of <USD> and includes physician services | Transplant event beyond specified event period reimbursed at <USD> per diem",
+        "pass": false,
+        "issue": "Ambiguous wording: '60% of total billed charges past Stop Loss Threshold' could mean excess-only charges above threshold rather than first-dollar"
+      }
+    ]
+  },
+  "spend_usd": {
+    "flash": 0.0,
+    "neon": 0.84,
+    "total": 0.84
+  }
+}
