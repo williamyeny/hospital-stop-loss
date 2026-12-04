@@ -1603,7 +1603,7 @@ def main() -> None:
           <div class="party-col">
             <div class="party-name">Hospital</div>
             <div class="party-verdict verdict-win">Biggest upside</div>
-            <p>Protected from catastrophic losses and rewarded with a sudden jump in revenue the moment charges cross the line.</p>
+            <p>Protected from catastrophic losses and rewarded with a sudden jump in revenue the moment charges cross the threshold.</p>
           </div>
           <div class="party-col">
             <div class="party-name">Insurer &amp; employer</div>
@@ -1647,7 +1647,7 @@ def main() -> None:
           <div class="party-col">
             <div class="party-name">Hospital</div>
             <div class="party-verdict verdict-mid">Protected, no windfall</div>
-            <p>Gets financial relief on genuinely extreme cases without receiving a sudden jackpot for barely crossing the threshold. Higher sticker prices still increase payouts once a stay moves well above the line.</p>
+            <p>Gets financial relief on genuinely extreme cases without receiving a sudden jackpot for barely crossing the threshold. Higher sticker prices still increase payouts once a stay moves well above the threshold.</p>
           </div>
           <div class="party-col">
             <div class="party-name">Insurer &amp; employer</div>
@@ -1701,7 +1701,7 @@ def main() -> None:
           <div class="party-col">
             <div class="party-name">Patient</div>
             <div class="party-verdict verdict-mid">Depends on stay length</div>
-            <p>Worse when charges barely cross the line or a stay runs long, because the sudden jump can push costs toward the yearly cap and the hospital loses its financial reason to speed up discharge. Better on a short, intense stay where a few daily fees cost far less than a percentage of a large itemized bill.</p>
+            <p>Worse when charges barely cross the threshold or a stay runs long, because the sudden jump can push costs toward the yearly cap and the hospital loses its financial reason to speed up discharge.</p>
           </div>
         </div>
 
