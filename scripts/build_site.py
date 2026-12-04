@@ -1560,17 +1560,17 @@ def main() -> None:
           <div class="party-col">
             <div class="party-name">Hospital</div>
             <div class="party-verdict verdict-mid">Wins easy stays, eats disasters</div>
-            <p>Keeps the leftover margin when a stay is short and uncomplicated, but absorbs unlimited losses if a patient has a severe complication. That gives hospitals a strong financial reason to keep stays short and efficient.</p>
+            <p>Keeps the leftover margin when a stay is short and uncomplicated, but absorbs unlimited losses if a patient has a severe complication.</p>
           </div>
           <div class="party-col">
             <div class="party-name">Insurer &amp; employer</div>
             <div class="party-verdict verdict-win">Predictable costs</div>
-            <p>Knows the exact cost in advance, even on difficult stays, and cannot be hit with higher payouts simply because a hospital raises its itemized list prices.</p>
+            <p>Knows the exact cost in advance, even on difficult stays.</p>
           </div>
           <div class="party-col">
             <div class="party-name">Patient</div>
             <div class="party-verdict verdict-win">Clearer bills</div>
-            <p>Faces predictable cost-sharing and lower long-term premium pressure. The main trade-off is that a flat payment can give hospitals a modest financial incentive to discharge patients quickly.</p>
+            <p>Faces predictable cost-sharing and lower long-term premium pressure. However, a flat payment can give hospitals a modest financial incentive to discharge patients quickly.</p>
           </div>
         </div>
 
