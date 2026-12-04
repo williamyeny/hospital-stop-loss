@@ -799,13 +799,6 @@ def main() -> None:
   .pattern-block:last-of-type {{
     padding-bottom: 0;
   }}
-  .pattern-num {{
-    font-family: var(--sans);
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--accent);
-    margin-bottom: 8px;
-  }}
   .pattern-title {{
     margin: 0 0 14px;
     font-size: clamp(24px, 2.8vw, 31px);
@@ -1490,9 +1483,8 @@ def main() -> None:
         <h2>Hospital stop-loss pricing rules</h2>
       </div>
 
-      <!-- 01: NO STOP-LOSS -->
+      <!-- NO STOP-LOSS -->
       <article class="pattern-block" id="pattern-none">
-        <div class="pattern-num">01</div>
         <h3 class="pattern-title">No stop-loss (pure flat rate)</h3>
         <p class="pattern-desc">
           The insurer pays one fixed amount for the entire stay, no matter how many tests, drugs, or extra days are needed.
@@ -1534,9 +1526,8 @@ def main() -> None:
         </div>
       </article>
 
-      <!-- 02: FIRST-DOLLAR OVERRIDE -->
+      <!-- FIRST-DOLLAR OVERRIDE -->
       <article class="pattern-block" id="pattern-first-dollar">
-        <div class="pattern-num">02</div>
         <h3 class="pattern-title">First-dollar override</h3>
         <p class="pattern-desc">
           Once charges cross the threshold, the flat rate is discarded completely. The insurer pays a set percentage of the entire bill, creating an abrupt price jump right at the cutoff.
@@ -1578,9 +1569,8 @@ def main() -> None:
         </div>
       </article>
 
-      <!-- 03: EXCESS-ONLY ADD-ON -->
+      <!-- EXCESS-ONLY ADD-ON -->
       <article class="pattern-block" id="pattern-excess">
-        <div class="pattern-num">03</div>
         <h3 class="pattern-title">Excess-only add-on</h3>
         <p class="pattern-desc">
           Once charges pass the threshold, the insurer adds a percentage of only the charges above that mark.
@@ -1622,9 +1612,8 @@ def main() -> None:
         </div>
       </article>
 
-      <!-- 04: SWITCH TO DAILY RATE -->
+      <!-- SWITCH TO DAILY RATE -->
       <article class="pattern-block" id="pattern-daily">
-        <div class="pattern-num">04</div>
         <h3 class="pattern-title">Switch to a daily rate</h3>
         <p class="pattern-desc">
           Once charges hit the threshold, the flat rate is replaced by a fixed daily fee multiplied by every day of the stay.
@@ -2212,7 +2201,7 @@ def main() -> None:
     }},
     {{
       fixedMaxY: 130000,
-      verbatim: "Geisinger ProvenCare charges a single fixed package fee for elective coronary artery bypass surgery, covering preoperative care, the hospital stay, and 90 days of related complications with no extra outlier bill. Plotted using a $41,758 flat rate to match example 02.",
+      verbatim: "Geisinger ProvenCare charges a single fixed package fee for elective coronary artery bypass surgery, covering preoperative care, the hospital stay, and 90 days of related complications with no extra outlier bill. Plotted using a $41,758 flat rate to match the Oklahoma Heart Hospital example below.",
       mrfField: "Annals of Surgery (2007)",
       rawLabel: "Source",
       rawUnquoted: true,
