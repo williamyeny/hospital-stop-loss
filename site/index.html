@@ -11,24 +11,24 @@
 <style>
   :root {
     --bg: #FFFFFF;
-    --bg-band: #F5EBD7;
+    --bg-band: #F5F5F6;
     --surface: #FFFFFF;
-    --surface-soft: #FAF7F1;
-    --surface-muted: #F5EFE3;
-    --ink: #241D18;
-    --ink-2: #52483E;
-    --ink-3: #7A6F62;
-    --border: #E5DED0;
-    --border-strong: rgba(36, 29, 24, 0.22);
+    --surface-soft: #FAFAFA;
+    --surface-muted: #F4F4F5;
+    --ink: #18181B;
+    --ink-2: #52525B;
+    --ink-3: #71717A;
+    --border: #E4E4E7;
+    --border-strong: rgba(24, 24, 27, 0.20);
     --accent: #C44821;
     --accent-hover: #A43817;
-    --accent-soft: #F9E6DC;
-    --win-ink: #235B3F;
-    --win-bg: #E4F0E8;
-    --mid-ink: #8A540E;
-    --mid-bg: #F7EBD0;
-    --lose-ink: #A63319;
-    --lose-bg: #F9E4DC;
+    --accent-soft: #FBECE6;
+    --win-ink: #1E6B47;
+    --win-bg: #E7F3EC;
+    --mid-ink: #8C5A10;
+    --mid-bg: #F6EFE2;
+    --lose-ink: #B33A1E;
+    --lose-bg: #FBECE6;
     --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --max: 1080px;
     --prose: 700px;
@@ -113,7 +113,7 @@
     color: var(--surface);
   }
   .btn-primary:hover {
-    background: #3B3028;
+    background: #27272A;
     color: var(--surface);
   }
   .btn-secondary {
@@ -177,9 +177,9 @@
     font-size: 17px;
   }
 
-  /* Borderless warm cream example panel */
+  /* Borderless light-gray example panel */
   .case-card {
-    background: #FAF6EE;
+    background: #F7F7F8;
     border: none;
     border-radius: 6px;
     padding: 24px 28px;
@@ -359,7 +359,7 @@
     border-radius: 50%;
     background: var(--ink);
     border: 2px solid var(--surface);
-    box-shadow: 0 1px 3px rgba(36, 29, 24, 0.35);
+    box-shadow: 0 1px 3px rgba(24, 24, 27, 0.28);
     cursor: pointer;
     transition: background-color 0.15s ease;
   }
@@ -369,7 +369,7 @@
     border-radius: 50%;
     background: var(--ink);
     border: 2px solid var(--surface);
-    box-shadow: 0 1px 3px rgba(36, 29, 24, 0.35);
+    box-shadow: 0 1px 3px rgba(24, 24, 27, 0.28);
     cursor: pointer;
     transition: background-color 0.15s ease;
   }
@@ -528,7 +528,7 @@
   select {
     appearance: none;
     -webkit-appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' stroke='%2352483E' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' stroke='%2352525B' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 12px center;
     padding-right: 34px !important;
@@ -634,7 +634,7 @@
     font-family: inherit;
   }
   .contract-trigger:hover {
-    background: rgba(242, 226, 194, 0.32);
+    background: #FAFAFA;
   }
   .c-hosp {
     font-size: 15.5px;
@@ -788,8 +788,7 @@
     margin-top: 28px;
     padding: 18px 22px;
     background: var(--surface-muted);
-    border-left: 4px solid var(--accent);
-    border-radius: 0 4px 4px 0;
+    border-radius: 6px;
     font-size: 15.5px;
     color: var(--ink-2);
   }
