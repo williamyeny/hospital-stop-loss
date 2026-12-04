@@ -66,8 +66,18 @@ UNPARSEABLE_RE = re.compile(
     r"adds\s+an\s+outlier\s+to\s+normal\s+pricing\s+equal\s+to\s+the\s+per\s+diem\s+rate|"
     r"add\s+a\s+per\s+diem\s+outlier\s+payment\s+for\s+the\s+days|"
     r"not\s+to\s+exceed|excluding\s+rc\s+0001[\s\-]+0999|rc\s+0001[\s\-]+0999|"
+    r"limited\s+to\s+\$[\d,]+(?:\.\d+)?\s+in\s+billed\s+charges|"
+    r"service\s+line\s+reduced\s+to\s+\$|"
+    r"if\s+the\s+(?:total\s+)?cost,?\s+(?:as\s+)?defined\s+by\s+[\d.]+%\s+of\s+(?:total\s+)?(?:billed|charges)|"
+    r"expected\s+reimbursement\s+is\s+the\s+lesser\s+of\s+the\s+normal\s+pricing\s+or\s+the\s+drg\s+per\s+diem|"
     r"^if\s+the\s+length\s+of\s+stay\s+is\s+less\s+than|"
     r"^days\s+\d+\s*(?:[-–]\s*\d+|\+)\s*\.",
+    re.IGNORECASE,
+)
+
+# Extract embedded DRG case rate from Experian/Craneware claim traces when standard_charge_dollar is NULL
+EMBEDDED_TRACE_BASE_RE = re.compile(
+    r"(?:DRG\s+Weight(?:\s+covering\s+[\d,]+\s+days)?|Case\s+Rate\)\s*\*\s*[\d.]+\s*\(DRG\s+Weight\))\s*=\s*\$([\d,]+(?:\.\d+)?)",
     re.IGNORECASE,
 )
 
@@ -196,6 +206,36 @@ REGEX_RULES = [
             re.IGNORECASE,
         ),
         lambda m: {"threshold_dollars": _num(m.group(1)), "pct_of_charges": _num(m.group(2))},
+    ),
+    # Experian / Baptist Health FL excess-only trace: "Billed charges threshold of $197,739.00 met; Increased by 33% of ($223,410.56 (Total Billed Charges) - $197,739.00 (Threshold))"
+    (
+        "experian_excess_trace",
+        "stop_loss_excess_only",
+        re.compile(
+            r"Billed\s+charges\s+threshold\s+of\s+\$([\d,]+(?:\.\d+)?)\s+met;\s*Increased\s+by\s+([\d.]+)%\s+of\s+\(",
+            re.IGNORECASE,
+        ),
+        lambda m: {"threshold_dollars": _num(m.group(1)), "pct_of_charges": _num(m.group(2))},
+    ),
+    # Experian / HSHS IL first-dollar trace: "Claim Limit was met, Total Billed Charges of $164,568.00 exceed Claim Limit Threshold of $150,000.00 48% of $164,568.00 (Total Billed Charges)"
+    (
+        "experian_claim_limit_first_dollar",
+        "stop_loss_first_dollar",
+        re.compile(
+            r"Claim\s+Limit\s+was\s+met,\s*Total\s+Billed\s+Charges\s+of\s+\$[\d,]+(?:\.\d+)?\s+exceed\s+Claim\s+Limit\s+Threshold\s+of\s+\$([\d,]+(?:\.\d+)?)\s+([\d.]+)%\s+of\s+\$[\d,]+(?:\.\d+)?\s+\(Total\s+Billed\s+Charges\)",
+            re.IGNORECASE,
+        ),
+        lambda m: {"threshold_dollars": _num(m.group(1)), "pct_of_charges": _num(m.group(2))},
+    ),
+    # Experian / OHSU OR excess-only trace: "High Cost Outlier: ($37,308.88 (Contract Charge) + 78% (High Outlier Pct) of ($89,405.15 (in Billed Charges) - $83,944.97 (FFS High Outlier Threshold))"
+    (
+        "experian_high_cost_outlier_excess",
+        "stop_loss_excess_only",
+        re.compile(
+            r"High\s+Cost\s+Outlier:\s*\(\$([\d,]+(?:\.\d+)?)\s*\(Contract\s+Charge\)\s*\+\s*([\d.]+)%\s*\(High\s+Outlier\s+Pct\)\s*of\s*\(\$[\d,]+(?:\.\d+)?\s*\(in\s+Billed\s+Charges\)\s*-\s*\$([\d,]+(?:\.\d+)?)\s*\(FFS\s+High\s+Outlier\s+Threshold\)",
+            re.IGNORECASE,
+        ),
+        lambda m: {"threshold_dollars": _num(m.group(3)), "pct_of_charges": _num(m.group(2))},
     ),
     # Simple stop-loss prose: "STOP LOSS: if billed charges exceed $136,120, Hospital will be reimbursed at 64% of charges."
     (
@@ -441,7 +481,7 @@ def compute_usd(model: str, u: dict) -> float:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--input", default=str(RAW_DIR / "stoploss_national.jsonl.gz"))
+    ap.add_argument("--input", default=str(RAW_DIR / "stoploss_national_v2.jsonl.gz"))
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--batch-size", type=int, default=25)
     ap.add_argument("--neon-sample", type=int, default=200)
@@ -689,7 +729,11 @@ def main() -> None:
                 payer_disp = "Regence BlueShield"
             payer_grp = bs.clean_payer_group(c.get("payer_group") or "", payer_disp)
 
-            # Filter procedures for clinical hygiene
+            # Extract fallback embedded base rate from Experian/Craneware trace when standard_charge_dollar is NULL
+            emb_m = EMBEDDED_TRACE_BASE_RE.search(c.get("verbatim_clause") or sig)
+            emb_base_fallback = _num(emb_m.group(1)) if emb_m else None
+
+            # Filter procedures for clinical hygiene (now also supporting APR-DRG / DRG and NULL-base contracts!)
             clean_procs = []
             seen_codes = set()
             for d in c.get("drgs") or []:
@@ -700,26 +744,35 @@ def main() -> None:
                     continue
                 if "per diem" in (d.get("meth") or "").lower():
                     continue
-                base = float(d.get("base") or 0)
-                if not (500 <= base <= 1_500_000):
-                    continue
-                # Guard against mislabeled daily rates posing as flat case rates on switch-to-daily rows
-                if cat == "stop_loss_to_per_diem" and base < 5000 and pd and pd > base * 1.4:
-                    continue
-                if thr <= base:
-                    continue
-                if cat == "stop_loss_first_dollar" and pct and (pct / 100.0) * thr < base * 0.5:
-                    continue
+                raw_b = d.get("base")
+                base = float(raw_b) if raw_b is not None else emb_base_fallback
+                if base is not None:
+                    if not (500 <= base <= 1_500_000):
+                        continue
+                    if cat == "stop_loss_to_per_diem" and base < 5000 and pd and pd > base * 1.4:
+                        continue
+                    if thr <= base:
+                        continue
+                    if cat == "stop_loss_first_dollar" and pct and (pct / 100.0) * thr < base * 0.5:
+                        continue
+                else:
+                    # Without a listed base rate, excess-only cannot be summed into a total,
+                    # whereas first-dollar and switch-to-daily are 100% computable over threshold!
+                    if cat == "stop_loss_excess_only":
+                        continue
                 seen_codes.add(code)
-                pname = bs.clean_procedure_name(code, d.get("desc") or "")
-                pgroup = bs.procedure_group(code, pname)
+                ctype_code = (d.get("code_type") or "MS-DRG").strip()
+                pname = bs.clean_procedure_name(code if ctype_code == "MS-DRG" else "", d.get("desc") or "")
+                if not pname:
+                    pname = f"Inpatient admission ({ctype_code} {code})"
+                pgroup = bs.procedure_group(code if ctype_code == "MS-DRG" else "", pname)
                 med = d.get("med")
-                corrob = bool(med and med > base * 1.05)
+                corrob = bool(med and base and med > base * 1.05)
                 clean_procs.append({
                     "code": code,
                     "name": pname,
                     "group": pgroup,
-                    "base": round(base, 2),
+                    "base": round(base, 2) if base is not None else None,
                     "med": round(float(med), 2) if med else None,
                     "cnt": d.get("cnt") or "",
                     "corrob": corrob,
@@ -804,20 +857,36 @@ def main() -> None:
                     "verbatim_clause": rec["verbatim"],
                 })
 
-    # Also build a de-spammed lookup index (max 1 contract per hospital x payer x category,
-    # merging procedures when a hospital lists per-DRG thresholds under the same insurer!)
-    by_hpc = {}
+    # Build a clean de-spammed lookup index: up to 3 genuinely distinct plans/thresholds
+    # per (hospital, state, payer, category) so distinct plans (e.g. PPO vs LocalPlus) stay visible
+    # while per-DRG threshold spam (115 identical BCBS rows) collapses cleanly!
+    by_hpc: dict[tuple, list[dict]] = defaultdict(list)
     for rec in contracts_out:
         k = (norm_hosp_key(rec["hospital"]), rec["state"], rec["payer"].lower(), rec["category"])
-        prev = by_hpc.get(k)
-        # Prefer higher drg_count (hospital-wide rule), then claims-corroborated, then lower realistic threshold
-        def score_rec(r):
-            has_cor = 1 if any(p["corrob"] for p in r["procs"]) else 0
-            return (has_cor, len(r["procs"]), r["drg_count"], -r["threshold"])
-        if prev is None or score_rec(rec) > score_rec(prev):
-            by_hpc[k] = rec
-    lookup_contracts = list(by_hpc.values())
-    print(f"De-spammed hospital x insurer x rule-type lookup contracts: {len(lookup_contracts):,} (from {len(contracts_out):,} raw rule groups)")
+        by_hpc[k].append(rec)
+
+    def score_rec(r):
+        has_cor = 1 if any(p["corrob"] for p in r["procs"]) else 0
+        has_base = 1 if any(p["base"] is not None for p in r["procs"]) else 0
+        return (has_cor, has_base, len(r["procs"]), r["drg_count"], -r["threshold"])
+
+    lookup_contracts = []
+    for grp_recs in by_hpc.values():
+        grp_recs.sort(key=score_rec, reverse=True)
+        # Keep up to 3 distinct plan/threshold combos (only if plan name or pct/pd genuinely differs, not DRG-only clones)
+        kept_here = []
+        seen_plans = set()
+        for r in grp_recs:
+            # Avoid adding DRG-specific clones that all share the same plan name and same pct/pd
+            pkey = ((r["plan"] or "").lower(), round(r["pct"] or 0, 1), round(r["per_diem"] or 0))
+            if kept_here and pkey in seen_plans:
+                continue
+            kept_here.append(r)
+            seen_plans.add(pkey)
+            if len(kept_here) >= 3:
+                break
+        lookup_contracts.extend(kept_here)
+    print(f"De-spammed hospital x insurer x plan lookup contracts: {len(lookup_contracts):,} (from {len(contracts_out):,} raw rule groups)")
 
     h_cnt = len({(c["hospital"].lower(), c["state"]) for c in contracts_out})
     st_cnt = len({c["state"] for c in contracts_out})
@@ -837,9 +906,6 @@ def main() -> None:
 
     (DATA_DIR / "stop_loss_contracts.json").write_text(
         json.dumps(lookup_contracts, separators=(",", ":"), ensure_ascii=False), encoding="utf-8"
-    )
-    (DATA_DIR / "stop_loss_contracts_all_rules.json").write_text(
-        json.dumps(contracts_out, separators=(",", ":"), ensure_ascii=False), encoding="utf-8"
     )
 
     if flat_csv_rows:

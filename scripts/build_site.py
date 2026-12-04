@@ -551,10 +551,12 @@ def sort_stop_loss_contracts(records: list[dict]) -> list[dict]:
     def key(r: dict):
         pk = (r["hospital"].lower(), r["payer"].lower())
         has_corrob = 0 if any(p.get("corrob") for p in r["procs"]) else 1
+        has_base = 0 if any(p.get("base") is not None for p in r["procs"]) else 1
         return (
             0 if pk in priority_hospitals else 1,
             priority_hospitals.get(pk, 99),
             has_corrob,
+            has_base,
             -len(r["procs"]),
             r["threshold"],
             r["hospital"],
@@ -576,12 +578,16 @@ def main() -> None:
     case_excess_only = by_id[180]    # Temple Health - Chestnut Hill Hospital · Aetna · Severe pneumonia
     case_daily_switch = by_id[255]   # Deaconess Illinois Red Bud Regional Hospital · UnitedHealthcare · Severe pneumonia
 
-    # Build compact interned lookup dataset from all 1,331 verified stop-loss contracts
+    # Build compact interned lookup dataset from all verified stop-loss contracts
     sl_sorted = sort_stop_loss_contracts(sl_raw)
     verb_idx: dict[str, int] = {}
     verbatims: list[str] = []
     url_idx: dict[str, int] = {}
     urls: list[str] = []
+    pname_idx: dict[str, int] = {}
+    pnames: list[str] = []
+    pgroup_idx: dict[str, int] = {}
+    pgroups: list[str] = []
 
     def intern(val: str, mapping: dict[str, int], arr: list[str]) -> int:
         if val not in mapping:
@@ -619,7 +625,14 @@ def main() -> None:
             "ui": intern(c.get("mrf_url", ""), url_idx, urls),
             "vi": intern(c.get("verbatim", ""), verb_idx, verbatims),
             "pr": [
-                [p["code"], p["name"], p["group"], p["base"], p["med"], 1 if p.get("corrob") else 0]
+                [
+                    p["code"],
+                    intern(p["name"], pname_idx, pnames),
+                    intern(p["group"], pgroup_idx, pgroups),
+                    p["base"],
+                    p["med"],
+                    1 if p.get("corrob") else 0,
+                ]
                 for p in procs
             ],
         })
@@ -668,6 +681,8 @@ def main() -> None:
         "records": compact_records,
         "verbatims": verbatims,
         "urls": urls,
+        "pnames": pnames,
+        "pgroups": pgroups,
         "featured": {
             "first_dollar": case_first_dollar,
             "excess_only": case_excess_only,
@@ -1880,6 +1895,8 @@ def main() -> None:
   const DATA = JSON.parse(document.getElementById("app-data").textContent);
   const VERBATIMS = DATA.verbatims;
   const URLS = DATA.urls;
+  const PNAMES = DATA.pnames;
+  const PGROUPS = DATA.pgroups;
   const RECORDS = DATA.records.map(c => ({{
     id: c.id,
     hospital: c.h,
@@ -1905,8 +1922,8 @@ def main() -> None:
     verbatim: VERBATIMS[c.vi] || "",
     procs: c.pr.map(p => ({{
       code: p[0],
-      name: p[1],
-      group: p[2],
+      name: PNAMES[p[1]] || "",
+      group: PGROUPS[p[2]] || "",
       base: p[3],
       med: p[4],
       corrob: Boolean(p[5]),
@@ -1961,7 +1978,8 @@ def main() -> None:
 
   function mountInteractiveWidget(container, cfg, opts) {{
     const m = cfg.mode;
-    const base = Number(cfg.base_rate || 0);
+    const hasBase = cfg.base_rate != null && !isNaN(Number(cfg.base_rate));
+    const base = hasBase ? Number(cfg.base_rate) : null;
     const minX = cfg.min_charges;
     const maxX = cfg.max_charges;
     const step = maxX - minX > 600000 ? 10000 : (maxX - minX > 200000 ? 5000 : 1000);
@@ -2011,10 +2029,10 @@ def main() -> None:
       <div class="fv-grid">
         <div class="fv-panel fv-under" data-under-panel>
           <div class="fv-head"><span>${{m === "charges_and_los" ? "Under " + fmtMoney(thr) : fmtMoney(thr) + " or under"}}</span></div>
-          <div class="fv-expr">Flat price = <span class="fv-var">${{fmtMoney(base)}}</span></div>
+          <div class="fv-expr">${{hasBase ? `Flat price = <span class="fv-var">${{fmtMoney(base)}}</span>` : `Flat price (not listed in hospital file)`}}</div>
           <div class="fv-foot">
             <span class="fv-foot-label">Patient + insurer pay</span>
-            <span class="fv-total-wrap"><span class="fv-total">${{fmtMoney(base)}}</span></span>
+            <span class="fv-total-wrap"><span class="fv-total">${{hasBase ? fmtMoney(base) : "—"}}</span></span>
           </div>
         </div>
         <div class="fv-panel fv-over" data-over-panel>
@@ -2081,10 +2099,14 @@ def main() -> None:
         if (isOver) {{
           let p = (cfg.pct / 100) * currentX;
           if (cfg.max_cap != null) p = Math.min(p, cfg.max_cap);
-          const diff = p - base;
           overExprEl.innerHTML = `${{cfg.pct}}% × <span class="fv-var">${{fmtMoney(currentX)}}</span>`;
           overTotalEl.textContent = fmtMoney(p);
-          overDeltaEl.textContent = diff >= 0 ? `(+${{fmtMoney(diff)}})` : `(-${{fmtMoney(Math.abs(diff))}})`;
+          if (hasBase) {{
+            const diff = p - base;
+            overDeltaEl.textContent = diff >= 0 ? `(+${{fmtMoney(diff)}})` : `(-${{fmtMoney(Math.abs(diff))}})`;
+          }} else {{
+            overDeltaEl.textContent = "";
+          }}
         }} else {{
           overExprEl.innerHTML = `${{cfg.pct}}% × sticker price`;
           overTotalEl.textContent = "—";
@@ -2093,9 +2115,9 @@ def main() -> None:
       }} else if (m === "charges_excess") {{
         if (isOver) {{
           const excess = currentX - thr;
-          let p = base + (cfg.pct / 100) * excess;
+          let p = (base || 0) + (cfg.pct / 100) * excess;
           if (cfg.max_cap != null) p = Math.min(p, cfg.max_cap);
-          const diff = p - base;
+          const diff = p - (base || 0);
           overExprEl.innerHTML = `${{fmtMoney(base)}} + ${{cfg.pct}}% × (<span class="fv-var">${{fmtMoney(currentX)}}</span> − ${{fmtMoney(thr)}})`;
           overTotalEl.textContent = fmtMoney(p);
           overDeltaEl.textContent = `(+${{fmtMoney(diff)}})`;
@@ -2110,9 +2132,13 @@ def main() -> None:
         const dayWord = losVal === 1 ? "day" : "days";
         overExprEl.innerHTML = `<span class="fv-var">${{losVal}} ${{dayWord}}</span> × ${{fmtMoney(cfg.per_diem_rate)}}/day`;
         if (isOver) {{
-          const diff = p - base;
           overTotalEl.textContent = fmtMoney(p);
-          overDeltaEl.textContent = diff >= 0 ? `(+${{fmtMoney(diff)}})` : `(-${{fmtMoney(Math.abs(diff))}})`;
+          if (hasBase) {{
+            const diff = p - base;
+            overDeltaEl.textContent = diff >= 0 ? `(+${{fmtMoney(diff)}})` : `(-${{fmtMoney(Math.abs(diff))}})`;
+          }} else {{
+            overDeltaEl.textContent = "";
+          }}
         }} else {{
           overTotalEl.textContent = fmtMoney(p);
           overDeltaEl.textContent = "";
@@ -2377,10 +2403,13 @@ def main() -> None:
         <div class="proc-picker-row">
           <label for="pp-${{r.id}}">Procedure</label>
           <select id="pp-${{r.id}}" data-proc-picker>
-            ${{r.procs.map((p, idx) => `<option value="${{idx}}"${{p.code === activeProc.code ? " selected" : ""}}>${{esc(p.name)}} (${{fmtMoney(p.base)}} flat)</option>`).join("")}}
+            ${{r.procs.map((p, idx) => `<option value="${{idx}}"${{p.code === activeProc.code ? " selected" : ""}}>${{esc(p.name)}}${{p.base != null ? " (" + fmtMoney(p.base) + " flat)" : ""}}</option>`).join("")}}
           </select>
         </div>
       ` : "";
+      const baseLabel = activeProc.base != null
+        ? `<div class="c-base">${{fmtMoney(activeProc.base)}} flat</div>`
+        : `<div class="c-base" style="color:var(--ink-3);font-weight:400;">Flat price not listed</div>`;
       return `
         <div class="contract-item${{isOpen ? " open" : ""}}" data-id="${{r.id}}">
           <button type="button" class="contract-trigger" aria-expanded="${{isOpen ? "true" : "false"}}">
@@ -2393,7 +2422,7 @@ def main() -> None:
               <div class="c-payer">${{esc(r.payer)}}${{esc(medTag)}}</div>
             </div>
             <div class="c-price-col">
-              <div class="c-base">${{fmtMoney(activeProc.base)}} flat</div>
+              ${{baseLabel}}
               <div class="c-rule-short">${{esc(r.rule_short)}}</div>
               <span class="c-badge stop-loss">${{esc(r.rule_label)}}</span>
             </div>
@@ -2432,10 +2461,7 @@ def main() -> None:
 
       function mountForProc(proc) {{
         const cfg = buildSliderCfgFor(rec, proc);
-        mountInteractiveWidget(widgetHost, cfg, {{
-          compact: true,
-          fixedMaxY: cfg.mode === "charges_and_los" ? Math.max(cfg.base_rate * 1.4, 14 * cfg.per_diem_rate) : null,
-        }});
+        mountInteractiveWidget(widgetHost, cfg, {{}});
       }}
 
       function ensureMounted() {{
