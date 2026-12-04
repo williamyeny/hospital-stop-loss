@@ -1721,9 +1721,6 @@ def main() -> None:
         <p>
           To measure what is inside those notes nationwide, we downloaded and scanned <strong>{nc["unique_hospital_mrfs_parsed"]:,} unique hospital price files</strong> representing <strong>{nc["facilities_represented"]:,} facilities</strong> across all 50 states and Washington, D.C. Across <strong>4.06 billion</strong> insurer rate rows, <strong>{sv["occurrence_weighted_pct"]["executable_pricing_rule"]}%</strong> of stored notes contain actual pricing math that changes the bill.
         </p>
-        <p>
-          Because hospitals repeat the same contract wording across thousands of procedures, masking numbers collapsed 3.37 billion text cells into <strong>{sv["global_unique_templates_total"]:,} unique templates</strong>. We used language models to turn those English clauses into structured formulas, compiled 15,000 exact verbatim hospital clauses with their real dollar thresholds, ran each formula through a deterministic calculator, and independently audited <strong>{audit["candidates_audited_by_neon"]:,}</strong> candidate contracts for exact wording, arithmetic, and medical realism. Removing implausible scenarios, ambiguous wording, and duplicate campuses left <strong>{audit["verified_passed"]} audited contracts</strong> in the open dataset and <strong>{len(records)} clinically grounded contracts</strong> in the lookup above.
-        </p>
       </div>
 
       <div class="stat-strip">
