@@ -858,12 +858,12 @@ def main() -> None:
     font-size: 17px;
   }}
 
-  /* Interactive card inside each pattern */
+  /* Borderless warm cream example panel */
   .case-card {{
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
-    border-radius: 4px;
-    overflow: hidden;
+    background: #FAF6EE;
+    border: none;
+    border-radius: 6px;
+    padding: 24px 28px;
     margin-bottom: 0;
   }}
   .case-top {{
@@ -872,8 +872,8 @@ def main() -> None:
     align-items: flex-start;
     justify-content: space-between;
     gap: 10px 20px;
-    padding: 18px 24px;
-    background: var(--surface-muted);
+    padding: 0 0 18px;
+    background: transparent;
     border-bottom: 1px solid var(--border);
   }}
   .case-name {{
@@ -916,9 +916,10 @@ def main() -> None:
     text-decoration-color: var(--ink);
   }}
   .wording-drawer {{
-    padding: 14px 24px;
-    background: var(--surface-soft);
-    border-bottom: 1px solid var(--border);
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border-radius: 4px;
     font-size: 13.5px;
     line-height: 1.55;
     color: var(--ink);
@@ -927,7 +928,6 @@ def main() -> None:
     margin-top: 12px;
     padding: 12px 14px;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: 4px;
   }}
   .wording-meta {{
@@ -943,7 +943,7 @@ def main() -> None:
   }}
 
   .case-body {{
-    padding: 24px;
+    padding: 22px 0 0;
   }}
 
   /* Interactive formula visualizer */
@@ -1060,34 +1060,32 @@ def main() -> None:
   .fv-grid {{
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 28px;
   }}
   .fv-grid.single {{
     grid-template-columns: 1fr;
   }}
   .fv-panel {{
-    background: var(--surface);
-    border: 1.5px solid var(--border);
-    border-radius: 4px;
-    padding: 18px 20px;
+    background: transparent;
+    border: none;
+    border-top: 2px solid var(--border);
+    border-radius: 0;
+    padding: 14px 0 0;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 14px;
-    transition: opacity 0.1s ease, border-color 0.1s ease, background-color 0.1s ease;
+    gap: 12px;
+    transition: opacity 0.12s ease, border-color 0.12s ease;
   }}
   .fv-panel.is-dim {{
-    opacity: 0.42;
-    background: var(--surface-soft);
-    border-color: var(--border);
+    opacity: 0.34;
+    border-top-color: var(--border);
   }}
   .fv-panel.fv-under.is-active {{
-    border-color: var(--ink);
-    background: var(--surface);
+    border-top-color: var(--ink);
   }}
   .fv-panel.fv-over.is-active {{
-    border-color: var(--accent);
-    background: #FDF5EF;
+    border-top-color: var(--accent);
   }}
   .fv-head {{
     display: flex;
@@ -1517,11 +1515,12 @@ def main() -> None:
   }}
 
   @media (max-width: 740px) {{
-    .case-top {{ flex-direction: column; gap: 10px; padding: 16px 18px; }}
+    .case-card {{ padding: 18px; }}
+    .case-top {{ flex-direction: column; gap: 10px; padding: 0 0 14px; }}
     .case-links {{ flex-direction: row; align-items: center; gap: 16px; flex-wrap: wrap; }}
-    .case-body {{ padding: 18px; }}
-    .wording-drawer {{ padding: 14px 18px; }}
-    .fv-grid, .fv-sliders.has-two {{ grid-template-columns: 1fr; }}
+    .case-body {{ padding: 18px 0 0; }}
+    .wording-drawer {{ padding: 12px 14px; }}
+    .fv-grid, .fv-sliders.has-two {{ grid-template-columns: 1fr; gap: 18px; }}
     .parties-ledger {{ grid-template-columns: 1fr; padding: 0; gap: 18px; }}
     .party-col {{ padding: 0; }}
     .party-col + .party-col {{ border-left: none; padding-left: 0; }}
@@ -1559,10 +1558,10 @@ def main() -> None:
     .section-head {{ margin-bottom: 28px; }}
     .pattern-block {{ padding: 32px 0; }}
 
-    /* Keep slider + both formula cards visible together on phone screens */
+    /* Keep slider + both formula columns visible together on phone screens */
     .fv-wrap {{ gap: 14px; }}
-    .fv-grid {{ gap: 10px; }}
-    .fv-panel {{ padding: 13px 15px; gap: 8px; }}
+    .fv-grid {{ gap: 14px; }}
+    .fv-panel {{ padding: 11px 0 0; gap: 8px; }}
     .fv-expr {{ font-size: 14px; }}
     .fv-total {{ font-size: 22px; }}
     .slider-scale.has-thr .slider-scale-min,
@@ -1716,12 +1715,12 @@ def main() -> None:
           <div class="party-col">
             <div class="party-name">Hospital</div>
             <div class="party-verdict verdict-mid">Protected, no windfall</div>
-            <p>Gets financial relief on genuinely extreme cases without receiving a sudden jackpot for barely crossing the threshold. Higher sticker prices still increase payouts once a stay moves well above the threshold.</p>
+            <p>Gets financial relief on extreme cases without receiving a sudden payout for barely crossing the threshold.</p>
           </div>
           <div class="party-col">
             <div class="party-name">Insurer &amp; employer</div>
             <div class="party-verdict verdict-mid">Shared risk</div>
-            <p>Shares the cost of major complications without being exposed to a $1 price cliff. Borderline stays are much harder to nudge into a huge payout.</p>
+            <p>Helps cover major complications without the risk of a sudden jump. Stays that barely pass the threshold only add a small amount.</p>
           </div>
           <div class="party-col">
             <div class="party-name">Patient</div>
