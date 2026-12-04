@@ -155,8 +155,7 @@
 
   /* Four pricing rule blocks */
   .pattern-block {
-    padding: 52px 0;
-    border-top: 1px solid var(--border);
+    padding: 44px 0;
   }
   .pattern-block:last-of-type {
     padding-bottom: 0;
@@ -1234,7 +1233,11 @@
     let losVal = cfg.default_los || 5;
     const showDays = m === "charges_and_los";
 
-    const thrPct = thr != null ? Math.max(0, Math.min(100, ((thr - minX) / Math.max(1, maxX - minX)) * 100)) : null;
+    const thrFrac = thr != null ? Math.max(0, Math.min(1, (thr - minX) / Math.max(1, maxX - minX))) : null;
+    const thrPct = thrFrac != null ? thrFrac * 100 : null;
+    const thrLeftCss = thrFrac != null ? `calc(9px + (100% - 18px) * ${thrFrac.toFixed(6)})` : "";
+    const thrLabelFrac = thrFrac != null ? Math.max(0.14, Math.min(0.86, thrFrac)) : null;
+    const thrLabelCss = thrLabelFrac != null ? `calc(9px + (100% - 18px) * ${thrLabelFrac.toFixed(6)})` : "";
     const hideMin = thrPct != null && thrPct < 18;
     const hideMax = thrPct != null && thrPct > 82;
 
@@ -1298,12 +1301,12 @@
               <span class="slider-val" data-x-label>—</span>
             </div>
             <div class="slider-track-wrap">
-              ${thrPct != null ? `<div class="slider-thr-tick" style="left:${thrPct.toFixed(2)}%"></div>` : ""}
+              ${thrLeftCss ? `<div class="slider-thr-tick" style="left:${thrLeftCss}"></div>` : ""}
               <input type="range" data-x-range min="${minX}" max="${maxX}" step="${step}" value="${currentX}">
             </div>
             <div class="slider-scale">
               ${hideMin ? "" : `<span class="slider-scale-min">${fmtShort(minX)}</span>`}
-              ${thrPct != null ? `<span class="slider-scale-thr" style="left:${Math.max(14, Math.min(86, thrPct)).toFixed(2)}%">Threshold: ${fmtMoney(thr)}</span>` : ""}
+              ${thrLabelCss ? `<span class="slider-scale-thr" style="left:${thrLabelCss}">Threshold: ${fmtMoney(thr)}</span>` : ""}
               ${hideMax ? "" : `<span class="slider-scale-max">${fmtShort(maxX)}</span>`}
             </div>
           </div>
