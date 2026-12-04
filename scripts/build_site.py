@@ -713,6 +713,7 @@ def main() -> None:
     --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --max: 1080px;
     --prose: 700px;
+    --thumb: 18px;
   }}
 
   *, *::before, *::after {{ box-sizing: border-box; }}
@@ -981,7 +982,7 @@ def main() -> None:
   }}
   .slider-track-wrap {{
     position: relative;
-    height: 22px;
+    height: calc(var(--thumb) + 6px);
     display: flex;
     align-items: center;
   }}
@@ -989,7 +990,7 @@ def main() -> None:
     position: absolute;
     top: 50%;
     width: 2px;
-    height: 18px;
+    height: calc(var(--thumb) + 2px);
     background: var(--accent);
     transform: translate(-50%, -50%);
     pointer-events: none;
@@ -1034,8 +1035,8 @@ def main() -> None:
   input[type="range"]::-webkit-slider-thumb {{
     -webkit-appearance: none;
     appearance: none;
-    width: 18px;
-    height: 18px;
+    width: var(--thumb);
+    height: var(--thumb);
     border-radius: 50%;
     background: var(--ink);
     border: 2px solid var(--surface);
@@ -1044,8 +1045,8 @@ def main() -> None:
     transition: background-color 0.15s ease;
   }}
   input[type="range"]::-moz-range-thumb {{
-    width: 18px;
-    height: 18px;
+    width: var(--thumb);
+    height: var(--thumb);
     border-radius: 50%;
     background: var(--ink);
     border: 2px solid var(--surface);
@@ -1550,9 +1551,53 @@ def main() -> None:
     .contract-detail {{ padding: 4px 16px 18px; }}
   }}
   @media (max-width: 600px) {{
-    .container {{ padding: 0 18px; }}
-    section {{ padding: 56px 0; }}
-    .filter-row {{ grid-template-columns: 1fr; }}
+    :root {{ --thumb: 24px; }}
+    .container {{ padding: 0 16px; }}
+    section {{ padding: 48px 0; }}
+    .intro-head {{ padding-bottom: 32px; }}
+    .hero-lead {{ font-size: 17px; }}
+    .section-head {{ margin-bottom: 28px; }}
+    .pattern-block {{ padding: 32px 0; }}
+
+    /* Keep slider + both formula cards visible together on phone screens */
+    .fv-wrap {{ gap: 14px; }}
+    .fv-grid {{ gap: 10px; }}
+    .fv-panel {{ padding: 13px 15px; gap: 8px; }}
+    .fv-expr {{ font-size: 14px; }}
+    .fv-total {{ font-size: 22px; }}
+    .slider-scale.has-thr .slider-scale-min,
+    .slider-scale.has-thr .slider-scale-max {{ display: none; }}
+
+    /* Prevent iOS Safari zoom on inputs & selects (<16px triggers zoom) */
+    .field input,
+    .field select,
+    .sort-wrap select,
+    .proc-picker-row select {{ font-size: 16px; }}
+
+    /* Compact lookup filter block */
+    .lookup-controls {{ padding: 14px; }}
+    .filter-row {{ grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }}
+    .filter-row .field:nth-child(1) {{ grid-column: 1 / -1; order: 1; }}
+    .filter-row .field:nth-child(2) {{ order: 2; }}
+    .filter-row .field:nth-child(4) {{ order: 3; }}
+    .filter-row .field:nth-child(3) {{ grid-column: 1 / -1; order: 4; }}
+    .rule-pills {{
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      max-width: 100%;
+      padding-bottom: 2px;
+    }}
+    .rule-pills::-webkit-scrollbar {{ display: none; }}
+    .rule-pill {{ white-space: nowrap; flex-shrink: 0; }}
+
+    /* Full-width procedure picker & download CTAs */
+    .proc-picker-row {{ flex-direction: column; align-items: stretch; gap: 6px; }}
+    .proc-picker-row select {{ width: 100%; }}
+    .cta-section {{ padding: 56px 0; }}
+    .cta-buttons {{ flex-direction: column; }}
+    .cta-buttons .btn {{ width: 100%; }}
   }}
 </style>
 </head>
@@ -1939,9 +1984,9 @@ def main() -> None:
 
     const thrFrac = thr != null ? Math.max(0, Math.min(1, (thr - minX) / Math.max(1, maxX - minX))) : null;
     const thrPct = thrFrac != null ? thrFrac * 100 : null;
-    const thrLeftCss = thrFrac != null ? `calc(9px + (100% - 18px) * ${{thrFrac.toFixed(6)}})` : "";
-    const thrLabelFrac = thrFrac != null ? Math.max(0.14, Math.min(0.86, thrFrac)) : null;
-    const thrLabelCss = thrLabelFrac != null ? `calc(9px + (100% - 18px) * ${{thrLabelFrac.toFixed(6)}})` : "";
+    const thrLeftCss = thrFrac != null ? `calc(var(--thumb) / 2 + (100% - var(--thumb)) * ${{thrFrac.toFixed(6)}})` : "";
+    const thrLabelFrac = thrFrac != null ? Math.max(0.18, Math.min(0.82, thrFrac)) : null;
+    const thrLabelCss = thrLabelFrac != null ? `calc(var(--thumb) / 2 + (100% - var(--thumb)) * ${{thrLabelFrac.toFixed(6)}})` : "";
     const hideMin = thrPct != null && thrPct < 18;
     const hideMax = thrPct != null && thrPct > 82;
 
@@ -2008,7 +2053,7 @@ def main() -> None:
               ${{thrLeftCss ? `<div class="slider-thr-tick" style="left:${{thrLeftCss}}"></div>` : ""}}
               <input type="range" data-x-range min="${{minX}}" max="${{maxX}}" step="${{step}}" value="${{currentX}}">
             </div>
-            <div class="slider-scale">
+            <div class="slider-scale${{thrLeftCss ? " has-thr" : ""}}">
               ${{hideMin ? "" : `<span class="slider-scale-min">${{fmtShort(minX)}}</span>`}}
               ${{thrLabelCss ? `<span class="slider-scale-thr" style="left:${{thrLabelCss}}">Threshold: ${{fmtMoney(thr)}}</span>` : ""}}
               ${{hideMax ? "" : `<span class="slider-scale-max">${{fmtShort(maxX)}}</span>`}}
