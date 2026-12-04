@@ -1,0 +1,1168 @@
+{
+  "national_corpus": {
+    "unique_hospital_mrfs_parsed": 5314,
+    "facilities_represented": 7766,
+    "acute_clinical_hospitals": 4331,
+    "states_and_dc_covered": 51,
+    "states_list": [
+      "AK",
+      "AL",
+      "AR",
+      "AZ",
+      "CA",
+      "CO",
+      "CT",
+      "DC",
+      "DE",
+      "FL",
+      "GA",
+      "HI",
+      "IA",
+      "ID",
+      "IL",
+      "IN",
+      "KS",
+      "KY",
+      "LA",
+      "MA",
+      "MD",
+      "ME",
+      "MI",
+      "MN",
+      "MO",
+      "MS",
+      "MT",
+      "NC",
+      "ND",
+      "NE",
+      "NH",
+      "NJ",
+      "NM",
+      "NV",
+      "NY",
+      "OH",
+      "OK",
+      "OR",
+      "PA",
+      "RI",
+      "SC",
+      "SD",
+      "TN",
+      "TX",
+      "UT",
+      "VA",
+      "VT",
+      "WA",
+      "WI",
+      "WV",
+      "WY"
+    ],
+    "total_payer_rate_entries": 4060578414,
+    "total_rows_with_freetext": 2625616747,
+    "pct_rows_with_freetext": 64.7,
+    "count_zero_rows": 127161175,
+    "count_nonzero_rows": 8471162,
+    "pct_count_zero_lookback": 93.8,
+    "hospitals_with_executable_rule": 2931,
+    "pct_hospitals_with_executable_rule": 55.2,
+    "hospitals_with_stoploss_concrete": 1362,
+    "pct_hospitals_with_stoploss_concrete": 25.6,
+    "hospitals_omitting_stoploss_threshold": 3952,
+    "pct_hospitals_omitting_stoploss_threshold": 74.4,
+    "hospitals_vague_stoploss_only": 576,
+    "hospitals_with_perdiem_concrete": 1673,
+    "pct_hospitals_with_perdiem_concrete": 31.5,
+    "hospitals_with_carveout_concrete": 841,
+    "pct_hospitals_with_carveout_concrete": 15.8,
+    "hospitals_with_real_gcp": 33,
+    "pct_hospitals_with_real_gcp": 0.6,
+    "hospitals_with_cms_placeholder_copy_paste": 38,
+    "cms_placeholder_sample": [
+      {
+        "oria_id": "west_covina-e275d",
+        "name": "West Covina",
+        "state": "CA",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "los_angeles_downtown_medical_center-16f5b",
+        "name": "Los Angeles Downtown Medical Center",
+        "state": "CA",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "west_covina_medical_center_wcmc-c1ce1",
+        "name": "West Covina Medical Center (WCMC)",
+        "state": "CA",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "baton_rouge_iop-af46b",
+        "name": "Baton Rouge IOP",
+        "state": "LA",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "bogalusa_iop-16c67",
+        "name": "Bogalusa IOP",
+        "state": "LA",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "hammond_iop-7f2df",
+        "name": "Hammond IOP",
+        "state": "LA",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "metaire_iop-d9705",
+        "name": "Metaire IOP",
+        "state": "LA",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "lutcher_hospital-fa70c",
+        "name": "Lutcher Hospital",
+        "state": "LA",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "opelousas_iop-5c6b5",
+        "name": "Opelousas IOP",
+        "state": "LA",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "adc_endoscopy_specialists-2b701",
+        "name": "ADC Endoscopy Specialists",
+        "state": "CA",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "lovelace_unm_rehabilition_hospital-7c3b3",
+        "name": "Lovelace UNM Rehabilition Hospital",
+        "state": "NM",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "helen_hayes_hospital-384fa",
+        "name": "Helen Hayes Hospital",
+        "state": "NY",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "lovelace_unm_rehabilitation_hospital-add7b",
+        "name": "Lovelace UNM Rehabilitation Hospital",
+        "state": "NM",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "sweetwater_hospital_association-c58e2",
+        "name": "Sweetwater Hospital Association",
+        "state": "TN",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "nocona_general_hospital-6ca78",
+        "name": "Nocona General Hospital",
+        "state": "TX",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "hillcrest_hospital_henryetta-73930",
+        "name": "Hillcrest Hospital Henryetta",
+        "state": "OK",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "hillcrest_hospital_pryor-31e28",
+        "name": "Hillcrest Hospital Pryor",
+        "state": "OK",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "hillcrest_hospital_cushing-86274",
+        "name": "Hillcrest Hospital Cushing",
+        "state": "OK",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "bailey_medical_center-d1be4",
+        "name": "Bailey Medical Center",
+        "state": "OK",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "hillcrest_hospital_claremore-fc721",
+        "name": "Hillcrest Hospital Claremore",
+        "state": "OK",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "lovelace_regional_hospital_roswell-60fcf",
+        "name": "Lovelace Regional Hospital Roswell",
+        "state": "NM",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "harrington_cancer_center-716ef",
+        "name": "Harrington Cancer Center",
+        "state": "TX",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "lovelace_medical_center-6e294",
+        "name": "Lovelace Medical Center",
+        "state": "NM",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "bronxcare_health_system_bronxcare_hospital_center_concourse-23c6f",
+        "name": "BronxCare Health System - BronxCare Hospital Center Concourse",
+        "state": "NY",
+        "system": "Independent / Regional"
+      },
+      {
+        "oria_id": "bronxcare_hospital_center_fulton_campus-8bea0",
+        "name": "BronxCare Hospital Center - Fulton Campus",
+        "state": "NY",
+        "system": "Independent / Regional"
+      }
+    ]
+  },
+  "signal_vs_slop": {
+    "global_unique_templates_total": 43038,
+    "tier1_templates_compiled": 43038,
+    "tier2_exact_clauses_compiled": 14998,
+    "tier1_occurrence_coverage_pct": 100.0,
+    "unweighted_counts": {
+      "executable_pricing_rule": 24907,
+      "partial_rule_missing_params": 4220,
+      "vague_boilerplate": 6849,
+      "zero_claims_or_missing_data": 3035,
+      "scope_or_bundling_rule": 4027
+    },
+    "unweighted_pct": {
+      "executable_pricing_rule": 57.9,
+      "partial_rule_missing_params": 9.8,
+      "vague_boilerplate": 15.9,
+      "zero_claims_or_missing_data": 7.1,
+      "scope_or_bundling_rule": 9.4
+    },
+    "occurrence_weighted_counts": {
+      "executable_pricing_rule": 542330154,
+      "partial_rule_missing_params": 283308391,
+      "vague_boilerplate": 108475445,
+      "zero_claims_or_missing_data": 1715578697,
+      "scope_or_bundling_rule": 721927492
+    },
+    "occurrence_weighted_pct": {
+      "executable_pricing_rule": 16.1,
+      "partial_rule_missing_params": 8.4,
+      "vague_boilerplate": 3.2,
+      "zero_claims_or_missing_data": 50.9,
+      "scope_or_bundling_rule": 21.4
+    },
+    "executable_breakdown": {
+      "self_contained_templates": 18962,
+      "requires_external_table_templates": 5945,
+      "self_contained_occurrences": 485319771,
+      "requires_external_table_occurrences": 57010383
+    },
+    "by_field_occurrence_weighted": {
+      "general_contract_provisions": {
+        "executable_pricing_rule": 45,
+        "partial_rule_missing_params": 26,
+        "vague_boilerplate": 25,
+        "zero_claims_or_missing_data": 3,
+        "scope_or_bundling_rule": 2
+      },
+      "negotiated_algorithm": {
+        "executable_pricing_rule": 225073427,
+        "partial_rule_missing_params": 30124634,
+        "scope_or_bundling_rule": 554557705,
+        "vague_boilerplate": 3235089,
+        "zero_claims_or_missing_data": 35519
+      },
+      "additional_generic_notes": {
+        "executable_pricing_rule": 108223614,
+        "zero_claims_or_missing_data": 1613589940,
+        "partial_rule_missing_params": 155195850,
+        "vague_boilerplate": 99379350,
+        "scope_or_bundling_rule": 147271092
+      },
+      "additional_payer_notes": {
+        "partial_rule_missing_params": 97987777,
+        "executable_pricing_rule": 209030555,
+        "scope_or_bundling_rule": 20096545,
+        "zero_claims_or_missing_data": 101953235,
+        "vague_boilerplate": 5742369
+      },
+      "modifier_description": {
+        "executable_pricing_rule": 2513,
+        "vague_boilerplate": 118612,
+        "scope_or_bundling_rule": 2148,
+        "partial_rule_missing_params": 104
+      }
+    },
+    "mechanisms_unweighted": {
+      "other_or_none": 14704,
+      "percent_of_billed_charges": 10783,
+      "percent_of_medicare_or_fee_schedule": 8686,
+      "lesser_of_billed_charges": 7133,
+      "case_rate_plus_per_diem": 2987,
+      "bundled_or_zero_payable": 2642,
+      "implant_or_drug_carveout": 2588,
+      "tiered_per_diem": 1848,
+      "multiple_procedure_discount": 1559,
+      "stop_loss_first_dollar": 1542,
+      "stop_loss_excess_only": 1089,
+      "cost_based_outlier": 1015,
+      "stop_loss_to_per_diem": 191,
+      "percent_of_benchmark": 16,
+      "zero_claims_or_missing_data": 1,
+      "max_ceiling_limit": 1,
+      "scope_or_bundling_rule": 1
+    },
+    "mechanisms_occurrence_weighted": {
+      "other_or_none": 1883992905,
+      "bundled_or_zero_payable": 657422173,
+      "percent_of_billed_charges": 505310379,
+      "multiple_procedure_discount": 138698919,
+      "lesser_of_billed_charges": 134799339,
+      "percent_of_medicare_or_fee_schedule": 134152845,
+      "implant_or_drug_carveout": 120357108,
+      "case_rate_plus_per_diem": 30489178,
+      "cost_based_outlier": 21327517,
+      "stop_loss_excess_only": 11898686,
+      "stop_loss_first_dollar": 10981831,
+      "tiered_per_diem": 4698187,
+      "stop_loss_to_per_diem": 714829,
+      "percent_of_benchmark": 81178,
+      "zero_claims_or_missing_data": 1972,
+      "scope_or_bundling_rule": 760,
+      "max_ceiling_limit": 30
+    },
+    "listed_dollar_final_flag_weighted": {
+      "base_rate_modifiable": 405342604,
+      "not_applicable": 234674730,
+      "unclear": 14284705,
+      "final": 1381244796
+    }
+  },
+  "by_state": {
+    "AK": {
+      "hospitals": 19,
+      "facilities": 25,
+      "has_exec": 7,
+      "has_stoploss_concrete": 2,
+      "has_stoploss_vague_only": 0,
+      "has_perdiem_concrete": 3,
+      "has_carveout_concrete": 2,
+      "has_real_gcp": 0
+    },
+    "AL": {
+      "hospitals": 107,
+      "facilities": 132,
+      "has_exec": 62,
+      "has_stoploss_concrete": 20,
+      "has_stoploss_vague_only": 18,
+      "has_perdiem_concrete": 43,
+      "has_carveout_concrete": 28,
+      "has_real_gcp": 2
+    },
+    "AR": {
+      "hospitals": 86,
+      "facilities": 111,
+      "has_exec": 28,
+      "has_stoploss_concrete": 6,
+      "has_stoploss_vague_only": 3,
+      "has_perdiem_concrete": 21,
+      "has_carveout_concrete": 4,
+      "has_real_gcp": 0
+    },
+    "AZ": {
+      "hospitals": 80,
+      "facilities": 104,
+      "has_exec": 45,
+      "has_stoploss_concrete": 25,
+      "has_stoploss_vague_only": 8,
+      "has_perdiem_concrete": 36,
+      "has_carveout_concrete": 25,
+      "has_real_gcp": 0
+    },
+    "CA": {
+      "hospitals": 349,
+      "facilities": 446,
+      "has_exec": 188,
+      "has_stoploss_concrete": 70,
+      "has_stoploss_vague_only": 31,
+      "has_perdiem_concrete": 139,
+      "has_carveout_concrete": 85,
+      "has_real_gcp": 0
+    },
+    "CO": {
+      "hospitals": 109,
+      "facilities": 158,
+      "has_exec": 62,
+      "has_stoploss_concrete": 51,
+      "has_stoploss_vague_only": 3,
+      "has_perdiem_concrete": 54,
+      "has_carveout_concrete": 17,
+      "has_real_gcp": 0
+    },
+    "CT": {
+      "hospitals": 30,
+      "facilities": 36,
+      "has_exec": 24,
+      "has_stoploss_concrete": 2,
+      "has_stoploss_vague_only": 12,
+      "has_perdiem_concrete": 15,
+      "has_carveout_concrete": 3,
+      "has_real_gcp": 0
+    },
+    "DC": {
+      "hospitals": 6,
+      "facilities": 8,
+      "has_exec": 5,
+      "has_stoploss_concrete": 0,
+      "has_stoploss_vague_only": 1,
+      "has_perdiem_concrete": 0,
+      "has_carveout_concrete": 0,
+      "has_real_gcp": 0
+    },
+    "DE": {
+      "hospitals": 15,
+      "facilities": 36,
+      "has_exec": 9,
+      "has_stoploss_concrete": 4,
+      "has_stoploss_vague_only": 0,
+      "has_perdiem_concrete": 7,
+      "has_carveout_concrete": 3,
+      "has_real_gcp": 0
+    },
+    "FL": {
+      "hospitals": 250,
+      "facilities": 552,
+      "has_exec": 161,
+      "has_stoploss_concrete": 107,
+      "has_stoploss_vague_only": 29,
+      "has_perdiem_concrete": 108,
+      "has_carveout_concrete": 49,
+      "has_real_gcp": 0
+    },
+    "GA": {
+      "hospitals": 158,
+      "facilities": 216,
+      "has_exec": 106,
+      "has_stoploss_concrete": 68,
+      "has_stoploss_vague_only": 11,
+      "has_perdiem_concrete": 59,
+      "has_carveout_concrete": 55,
+      "has_real_gcp": 4
+    },
+    "HI": {
+      "hospitals": 23,
+      "facilities": 33,
+      "has_exec": 12,
+      "has_stoploss_concrete": 6,
+      "has_stoploss_vague_only": 5,
+      "has_perdiem_concrete": 0,
+      "has_carveout_concrete": 4,
+      "has_real_gcp": 0
+    },
+    "IA": {
+      "hospitals": 126,
+      "facilities": 151,
+      "has_exec": 52,
+      "has_stoploss_concrete": 29,
+      "has_stoploss_vague_only": 3,
+      "has_perdiem_concrete": 21,
+      "has_carveout_concrete": 6,
+      "has_real_gcp": 0
+    },
+    "ID": {
+      "hospitals": 38,
+      "facilities": 66,
+      "has_exec": 14,
+      "has_stoploss_concrete": 8,
+      "has_stoploss_vague_only": 0,
+      "has_perdiem_concrete": 11,
+      "has_carveout_concrete": 0,
+      "has_real_gcp": 0
+    },
+    "IL": {
+      "hospitals": 183,
+      "facilities": 251,
+      "has_exec": 130,
+      "has_stoploss_concrete": 80,
+      "has_stoploss_vague_only": 21,
+      "has_perdiem_concrete": 75,
+      "has_carveout_concrete": 37,
+      "has_real_gcp": 3
+    },
+    "IN": {
+      "hospitals": 131,
+      "facilities": 174,
+      "has_exec": 70,
+      "has_stoploss_concrete": 32,
+      "has_stoploss_vague_only": 22,
+      "has_perdiem_concrete": 52,
+      "has_carveout_concrete": 24,
+      "has_real_gcp": 1
+    },
+    "KS": {
+      "hospitals": 121,
+      "facilities": 173,
+      "has_exec": 41,
+      "has_stoploss_concrete": 10,
+      "has_stoploss_vague_only": 4,
+      "has_perdiem_concrete": 23,
+      "has_carveout_concrete": 6,
+      "has_real_gcp": 0
+    },
+    "KY": {
+      "hospitals": 102,
+      "facilities": 169,
+      "has_exec": 52,
+      "has_stoploss_concrete": 14,
+      "has_stoploss_vague_only": 2,
+      "has_perdiem_concrete": 24,
+      "has_carveout_concrete": 5,
+      "has_real_gcp": 0
+    },
+    "LA": {
+      "hospitals": 166,
+      "facilities": 224,
+      "has_exec": 73,
+      "has_stoploss_concrete": 15,
+      "has_stoploss_vague_only": 20,
+      "has_perdiem_concrete": 39,
+      "has_carveout_concrete": 9,
+      "has_real_gcp": 9
+    },
+    "MA": {
+      "hospitals": 92,
+      "facilities": 137,
+      "has_exec": 63,
+      "has_stoploss_concrete": 21,
+      "has_stoploss_vague_only": 21,
+      "has_perdiem_concrete": 34,
+      "has_carveout_concrete": 16,
+      "has_real_gcp": 1
+    },
+    "MD": {
+      "hospitals": 28,
+      "facilities": 33,
+      "has_exec": 4,
+      "has_stoploss_concrete": 0,
+      "has_stoploss_vague_only": 1,
+      "has_perdiem_concrete": 1,
+      "has_carveout_concrete": 0,
+      "has_real_gcp": 0
+    },
+    "ME": {
+      "hospitals": 27,
+      "facilities": 42,
+      "has_exec": 16,
+      "has_stoploss_concrete": 4,
+      "has_stoploss_vague_only": 1,
+      "has_perdiem_concrete": 12,
+      "has_carveout_concrete": 0,
+      "has_real_gcp": 0
+    },
+    "MI": {
+      "hospitals": 128,
+      "facilities": 173,
+      "has_exec": 74,
+      "has_stoploss_concrete": 34,
+      "has_stoploss_vague_only": 15,
+      "has_perdiem_concrete": 21,
+      "has_carveout_concrete": 5,
+      "has_real_gcp": 1
+    },
+    "MN": {
+      "hospitals": 109,
+      "facilities": 134,
+      "has_exec": 79,
+      "has_stoploss_concrete": 31,
+      "has_stoploss_vague_only": 20,
+      "has_perdiem_concrete": 23,
+      "has_carveout_concrete": 1,
+      "has_real_gcp": 5
+    },
+    "MO": {
+      "hospitals": 114,
+      "facilities": 198,
+      "has_exec": 67,
+      "has_stoploss_concrete": 33,
+      "has_stoploss_vague_only": 7,
+      "has_perdiem_concrete": 44,
+      "has_carveout_concrete": 29,
+      "has_real_gcp": 0
+    },
+    "MS": {
+      "hospitals": 94,
+      "facilities": 139,
+      "has_exec": 46,
+      "has_stoploss_concrete": 19,
+      "has_stoploss_vague_only": 24,
+      "has_perdiem_concrete": 32,
+      "has_carveout_concrete": 13,
+      "has_real_gcp": 0
+    },
+    "MT": {
+      "hospitals": 48,
+      "facilities": 65,
+      "has_exec": 13,
+      "has_stoploss_concrete": 1,
+      "has_stoploss_vague_only": 4,
+      "has_perdiem_concrete": 1,
+      "has_carveout_concrete": 0,
+      "has_real_gcp": 0
+    },
+    "NC": {
+      "hospitals": 96,
+      "facilities": 152,
+      "has_exec": 51,
+      "has_stoploss_concrete": 22,
+      "has_stoploss_vague_only": 15,
+      "has_perdiem_concrete": 24,
+      "has_carveout_concrete": 7,
+      "has_real_gcp": 1
+    },
+    "ND": {
+      "hospitals": 36,
+      "facilities": 44,
+      "has_exec": 22,
+      "has_stoploss_concrete": 6,
+      "has_stoploss_vague_only": 0,
+      "has_perdiem_concrete": 6,
+      "has_carveout_concrete": 0,
+      "has_real_gcp": 0
+    },
+    "NE": {
+      "hospitals": 76,
+      "facilities": 100,
+      "has_exec": 19,
+      "has_stoploss_concrete": 0,
+      "has_stoploss_vague_only": 3,
+      "has_perdiem_concrete": 10,
+      "has_carveout_concrete": 5,
+      "has_real_gcp": 0
+    },
+    "NH": {
+      "hospitals": 24,
+      "facilities": 30,
+      "has_exec": 17,
+      "has_stoploss_concrete": 10,
+      "has_stoploss_vague_only": 0,
+      "has_perdiem_concrete": 7,
+      "has_carveout_concrete": 5,
+      "has_real_gcp": 0
+    },
+    "NJ": {
+      "hospitals": 86,
+      "facilities": 115,
+      "has_exec": 55,
+      "has_stoploss_concrete": 20,
+      "has_stoploss_vague_only": 7,
+      "has_perdiem_concrete": 38,
+      "has_carveout_concrete": 20,
+      "has_real_gcp": 0
+    },
+    "NM": {
+      "hospitals": 42,
+      "facilities": 49,
+      "has_exec": 25,
+      "has_stoploss_concrete": 13,
+      "has_stoploss_vague_only": 7,
+      "has_perdiem_concrete": 16,
+      "has_carveout_concrete": 6,
+      "has_real_gcp": 1
+    },
+    "NV": {
+      "hospitals": 44,
+      "facilities": 91,
+      "has_exec": 18,
+      "has_stoploss_concrete": 4,
+      "has_stoploss_vague_only": 3,
+      "has_perdiem_concrete": 11,
+      "has_carveout_concrete": 2,
+      "has_real_gcp": 0
+    },
+    "NY": {
+      "hospitals": 174,
+      "facilities": 263,
+      "has_exec": 99,
+      "has_stoploss_concrete": 13,
+      "has_stoploss_vague_only": 53,
+      "has_perdiem_concrete": 37,
+      "has_carveout_concrete": 30,
+      "has_real_gcp": 1
+    },
+    "OH": {
+      "hospitals": 212,
+      "facilities": 316,
+      "has_exec": 138,
+      "has_stoploss_concrete": 71,
+      "has_stoploss_vague_only": 28,
+      "has_perdiem_concrete": 72,
+      "has_carveout_concrete": 47,
+      "has_real_gcp": 1
+    },
+    "OK": {
+      "hospitals": 104,
+      "facilities": 165,
+      "has_exec": 58,
+      "has_stoploss_concrete": 13,
+      "has_stoploss_vague_only": 10,
+      "has_perdiem_concrete": 26,
+      "has_carveout_concrete": 14,
+      "has_real_gcp": 0
+    },
+    "OR": {
+      "hospitals": 65,
+      "facilities": 86,
+      "has_exec": 42,
+      "has_stoploss_concrete": 16,
+      "has_stoploss_vague_only": 11,
+      "has_perdiem_concrete": 25,
+      "has_carveout_concrete": 14,
+      "has_real_gcp": 0
+    },
+    "PA": {
+      "hospitals": 182,
+      "facilities": 245,
+      "has_exec": 103,
+      "has_stoploss_concrete": 48,
+      "has_stoploss_vague_only": 23,
+      "has_perdiem_concrete": 59,
+      "has_carveout_concrete": 48,
+      "has_real_gcp": 0
+    },
+    "RI": {
+      "hospitals": 8,
+      "facilities": 14,
+      "has_exec": 5,
+      "has_stoploss_concrete": 0,
+      "has_stoploss_vague_only": 3,
+      "has_perdiem_concrete": 5,
+      "has_carveout_concrete": 0,
+      "has_real_gcp": 0
+    },
+    "SC": {
+      "hospitals": 88,
+      "facilities": 115,
+      "has_exec": 50,
+      "has_stoploss_concrete": 35,
+      "has_stoploss_vague_only": 15,
+      "has_perdiem_concrete": 37,
+      "has_carveout_concrete": 22,
+      "has_real_gcp": 0
+    },
+    "SD": {
+      "hospitals": 72,
+      "facilities": 77,
+      "has_exec": 8,
+      "has_stoploss_concrete": 2,
+      "has_stoploss_vague_only": 2,
+      "has_perdiem_concrete": 0,
+      "has_carveout_concrete": 0,
+      "has_real_gcp": 0
+    },
+    "TN": {
+      "hospitals": 143,
+      "facilities": 204,
+      "has_exec": 90,
+      "has_stoploss_concrete": 45,
+      "has_stoploss_vague_only": 26,
+      "has_perdiem_concrete": 58,
+      "has_carveout_concrete": 20,
+      "has_real_gcp": 0
+    },
+    "TX": {
+      "hospitals": 599,
+      "facilities": 902,
+      "has_exec": 333,
+      "has_stoploss_concrete": 197,
+      "has_stoploss_vague_only": 44,
+      "has_perdiem_concrete": 189,
+      "has_carveout_concrete": 107,
+      "has_real_gcp": 0
+    },
+    "UT": {
+      "hospitals": 56,
+      "facilities": 76,
+      "has_exec": 14,
+      "has_stoploss_concrete": 14,
+      "has_stoploss_vague_only": 0,
+      "has_perdiem_concrete": 4,
+      "has_carveout_concrete": 0,
+      "has_real_gcp": 0
+    },
+    "VA": {
+      "hospitals": 98,
+      "facilities": 133,
+      "has_exec": 72,
+      "has_stoploss_concrete": 58,
+      "has_stoploss_vague_only": 1,
+      "has_perdiem_concrete": 54,
+      "has_carveout_concrete": 20,
+      "has_real_gcp": 0
+    },
+    "VT": {
+      "hospitals": 13,
+      "facilities": 21,
+      "has_exec": 6,
+      "has_stoploss_concrete": 2,
+      "has_stoploss_vague_only": 0,
+      "has_perdiem_concrete": 2,
+      "has_carveout_concrete": 4,
+      "has_real_gcp": 0
+    },
+    "WA": {
+      "hospitals": 93,
+      "facilities": 139,
+      "has_exec": 50,
+      "has_stoploss_concrete": 14,
+      "has_stoploss_vague_only": 10,
+      "has_perdiem_concrete": 18,
+      "has_carveout_concrete": 16,
+      "has_real_gcp": 2
+    },
+    "WI": {
+      "hospitals": 140,
+      "facilities": 194,
+      "has_exec": 105,
+      "has_stoploss_concrete": 52,
+      "has_stoploss_vague_only": 23,
+      "has_perdiem_concrete": 58,
+      "has_carveout_concrete": 27,
+      "has_real_gcp": 0
+    },
+    "WV": {
+      "hospitals": 44,
+      "facilities": 82,
+      "has_exec": 7,
+      "has_stoploss_concrete": 1,
+      "has_stoploss_vague_only": 0,
+      "has_perdiem_concrete": 1,
+      "has_carveout_concrete": 1,
+      "has_real_gcp": 0
+    },
+    "WY": {
+      "hospitals": 22,
+      "facilities": 31,
+      "has_exec": 8,
+      "has_stoploss_concrete": 0,
+      "has_stoploss_vague_only": 1,
+      "has_perdiem_concrete": 2,
+      "has_carveout_concrete": 0,
+      "has_real_gcp": 1
+    }
+  },
+  "by_ownership_acute": {
+    "For-Profit": {
+      "hospitals": 647,
+      "has_exec": 439,
+      "has_stoploss_concrete": 255,
+      "has_stoploss_vague_only": 84,
+      "has_perdiem_concrete": 309,
+      "has_carveout_concrete": 119
+    },
+    "Government": {
+      "hospitals": 828,
+      "has_exec": 340,
+      "has_stoploss_concrete": 121,
+      "has_stoploss_vague_only": 81,
+      "has_perdiem_concrete": 162,
+      "has_carveout_concrete": 77
+    },
+    "Nonprofit": {
+      "hospitals": 2499,
+      "has_exec": 1666,
+      "has_stoploss_concrete": 825,
+      "has_stoploss_vague_only": 335,
+      "has_perdiem_concrete": 971,
+      "has_carveout_concrete": 533
+    },
+    "Unknown": {
+      "hospitals": 357,
+      "has_exec": 213,
+      "has_stoploss_concrete": 100,
+      "has_stoploss_vague_only": 39,
+      "has_perdiem_concrete": 120,
+      "has_carveout_concrete": 54
+    }
+  },
+  "flash_vs_neon_qa_audit": {
+    "audited_count": 150,
+    "classification_agreement_pct": 74.7,
+    "final_rate_flag_agreement_pct": 55.3,
+    "numeric_params_exact_match_pct": 81.3,
+    "executable_precision_vs_neon_pct": 96.0,
+    "executable_numeric_exact_match_pct": 68.0
+  },
+  "shock_verification_audit": {
+    "candidates_audited_by_neon": 1100,
+    "neon_raw_passed": 465,
+    "neon_raw_pass_rate_pct": 42.3,
+    "duplicate_twins_removed": 90,
+    "verified_passed": 375,
+    "rejected_count": 635,
+    "pass_rate_pct": 42.3,
+    "states_with_verified_shocks": 41,
+    "hospitals_with_verified_shocks": 334,
+    "categories_verified": {
+      "stop_loss_first_dollar": 82,
+      "stop_loss_excess_only": 49,
+      "stop_loss_to_per_diem": 9,
+      "case_rate_plus_per_diem": 213,
+      "tiered_per_diem": 19,
+      "implant_or_drug_carveout": 3
+    },
+    "rejection_reasons": {
+      "unrealistic_scenario": 216,
+      "formula_misinterpretation": 80,
+      "ambiguous_clause": 74,
+      "per_diem_vs_case_rate_confusion": 155,
+      "ghost_rate_mismatch": 80,
+      "arithmetic_mismatch": 20,
+      "ignored_cap_or_lesser_of": 2,
+      "missing_external_param": 8
+    },
+    "rejected_samples": [
+      {
+        "hospital": "USA Health University Hospital",
+        "state": "AL",
+        "category": "stop_loss_first_dollar",
+        "reason": "unrealistic_scenario",
+        "detail": "MS-DRG 807 is an uncomplicated vaginal delivery without CC/MCC; a 7-day stay with $140,000 in billed charges is clinically implausible without triggering a CC/MCC that would reclassify the DRG.",
+        "clause": "Reimbursement covers days 1- 2 | Additional days are paid $2,100 per diem | Stop Loss: When total billed charges exceed the threshold of $117,700, then reimbursement will be a 54.9% reduction from total billed charges le"
+      },
+      {
+        "hospital": "Baptist Memorial Hospital-NEA",
+        "state": "AR",
+        "category": "stop_loss_first_dollar",
+        "reason": "formula_misinterpretation",
+        "detail": "The verbatim clause specifies a $25,000 stop-loss threshold, but the formula trace erroneously cites a $250,000 trigger and simulates $300,000 in charges.",
+        "clause": "Per diem of $700 is paid in addition to case rate after day 2. If charges exceed $25,000, rate defaults to 75% of charges."
+      },
+      {
+        "hospital": "Mercy General Hospital",
+        "state": "CA",
+        "category": "case_rate_plus_per_diem",
+        "reason": "ambiguous_clause",
+        "detail": "The verbatim text '10920 Case Rate; 15090 Per Diem for days 2 to 9999' does not explicitly state whether the $15,090 daily rate is added on top of the case rate after day 1 or replaces it, making the calculation too ambiguous to defend publicly.",
+        "clause": "10920 Case Rate; 15090 Per Diem for days 2 to 9999"
+      },
+      {
+        "hospital": "CommonSpirit Mercy Hospital",
+        "state": "CO",
+        "category": "stop_loss_first_dollar",
+        "reason": "unrealistic_scenario",
+        "detail": "MS-DRG 807 is an uncomplicated vaginal delivery without CC/MCC; a 12-day stay with $440,000 in billed charges is clinically unrealistic because complications of that scale would reclassify the claim to a higher-acuity DRG.",
+        "clause": "Reimbursed at $5,268 per diem for length of stay greater than 2 days | Reimbursed at 75% of billed charges when stop loss threshold of $368,012 is exceeded"
+      },
+      {
+        "hospital": "Bristol Hospital",
+        "state": "CT",
+        "category": "stop_loss_first_dollar",
+        "reason": "ambiguous_clause",
+        "detail": "'Charges greater than $190,000 are paid at 65.00%' does not unambiguously specify first-dollar stop-loss versus excess-only payment, and the $5,953 listed rate for ventilator sepsis (MS-DRG 870) is likely a per-diem rather than a flat case rate.",
+        "clause": "Charges greater than $190,000 are paid at 65.00%"
+      },
+      {
+        "hospital": "Nanticoke Memorial  Hospital",
+        "state": "DE",
+        "category": "case_rate_plus_per_diem",
+        "reason": "unrealistic_scenario",
+        "detail": "MS-DRG 419 is an uncomplicated laparoscopic gallbladder removal without CC/MCC; a 14-day inpatient stay is clinically implausible without complications that would shift the claim to a different DRG. There is also a minor $0.04 rounding discrepancy versus the verbatim $18,712.56 case rate.",
+        "clause": "Case rate ($18,712.56). If the length of stay is less than the short stay threshold of 0, the stay-based payment is Per diem ($16,271.79). Otherwise, if the length of stay exceeds the long stay threshold of 9, the stay-b"
+      },
+      {
+        "hospital": "HCA FLORIDA LAWNWOOD HOSPITAL",
+        "state": "FL",
+        "category": "stop_loss_to_per_diem",
+        "reason": "per_diem_vs_case_rate_confusion",
+        "detail": "The clause starts with 'Days 3+.', indicating the listed $6,000 rate is a daily per-diem rate for day 3 onward rather than a flat case rate for the entire 12-day stay, which artificially inflates the calculated price jump.",
+        "clause": "Days 3+. If billable gross charges exceed threshold of $375000.00, reimbursement will be $13500 per diem instead of the contracted rate."
+      },
+      {
+        "hospital": "FAIRVIEW PARK HOSPITAL",
+        "state": "GA",
+        "category": "stop_loss_first_dollar",
+        "reason": "formula_misinterpretation",
+        "detail": "Both the procedure description ('One Day Stay') and the verbatim clause ('Days 0 - 1.') apply strictly to a 0 to 1 day stay, so applying this rate and stop-loss clause to a simulated 12-day stay is invalid.",
+        "clause": "Days 0 - 1. If billable gross charges exceed threshold of $293412.00, reimbursement will be 39.2% of billable gross charges instead of the contracted rate."
+      },
+      {
+        "hospital": "UnityPoint Health - Trinity Bettendorf",
+        "state": "IA",
+        "category": "stop_loss_first_dollar",
+        "reason": "unrealistic_scenario",
+        "detail": "Simulating $480,000 in billed charges ($40,000 per day) over a 12-day stay for simple pneumonia (MS-DRG 193, a non-surgical medical stay) at an Iowa community hospital is clinically and financially unrealistic.",
+        "clause": "When billed charges exceed the outlier threshold of $399,185.61, payment will be made at the outlier payer percentage of 37.38%"
+      },
+      {
+        "hospital": "Saint Alphonsus Medical Center Nampa",
+        "state": "ID",
+        "category": "stop_loss_excess_only",
+        "reason": "formula_misinterpretation",
+        "detail": "The verbatim clause explicitly specifies a 'first-dollar stop loss' that 'changes the paid amount to 65% of the billed amount' ($923,000), but the calculation erroneously treated it as an excess-only add-on ($520,004.02).",
+        "clause": "Fee schedule rate ($251,872.49). Billed amount less exclusions and non-covered charges exceeding 400% of the inlier amount, is considered a first-dollar stop loss and changes the paid amount to 65% of the billed amount."
+      },
+      {
+        "hospital": "Memorial Hospital",
+        "state": "IL",
+        "category": "stop_loss_excess_only",
+        "reason": "ambiguous_clause",
+        "detail": "The clause excludes 'RC 0001-0999' (essentially all hospital revenue codes) from the outlier threshold calculation while simultaneously adding '100% of RC 0001-0999' and '61.8% of RC 0001-0999', making the text self-contradictory and likely garbled in the MRF.",
+        "clause": "Fee schedule rate ($49,751.33). Billed amount excluding RC 0001-0999 exceeding $203,746 is considered an outlier and adds an outlier payment of 58.7% of the excess amount. Includes an add-on of 100% of RC 0001-0999, 61.8"
+      },
+      {
+        "hospital": "Norton Clark Hospital",
+        "state": "IN",
+        "category": "stop_loss_first_dollar",
+        "reason": "per_diem_vs_case_rate_confusion",
+        "detail": "The listed $2,670.00 rate for severe sepsis with more than 96 hours of mechanical ventilation (MS-DRG 870) is implausibly low for a flat case rate and is almost certainly a daily per-diem rate, making the claimed 4,551.7% price jump indefensible.",
+        "clause": "Stop Loss: When total billed charges exceed the threshold of $251,962, then reimbursement will be 41.4% of total billed charges"
+      },
+      {
+        "hospital": "RAPIDES REGIONAL MEDICAL CENTER",
+        "state": "LA",
+        "category": "stop_loss_to_per_diem",
+        "reason": "per_diem_vs_case_rate_confusion",
+        "detail": "The clause begins with 'Days 3+' and the $4,298.00 listed rate is almost certainly a daily per-diem rate for days 3 and beyond, not a flat case rate for a 12-day sepsis stay. Comparing a single day's $4,298 rate against a 12-day total of $80,004 grossly inflates the price jump.",
+        "clause": "Days 3+. If billable gross charges exceed threshold of $389386.00, reimbursement will be $6667 per diem instead of the contracted rate."
+      },
+      {
+        "hospital": "Munson Healthcare Manistee Hospital",
+        "state": "MI",
+        "category": "stop_loss_first_dollar",
+        "reason": "unrealistic_scenario",
+        "detail": "MS-DRG 795 is strictly for a healthy normal newborn, which typically involves a 1 to 2 day stay and a few thousand dollars in charges. A 7-day, $180,000 stay is clinically impossible under this code, and the clause also includes ambiguous 'lesser of' language.",
+        "clause": "Charges greater than $147,263.06 paid at 44.19% Paid at Case Rate or Billed Charges; lesser of"
+      },
+      {
+        "hospital": "Barnes Jewish St. Peters Hospital",
+        "state": "MO",
+        "category": "stop_loss_excess_only",
+        "reason": "ambiguous_clause",
+        "detail": "The clause contains garbled, self-contradictory revenue code wildcards, excluding 'RC 0001-0999' (all standard hospital revenue codes) from the outlier calculation while simultaneously adding '100% of RC 0001-0999' and '62.4% of RC 0001-0999'.",
+        "clause": "Fee schedule rate ($31,221.25). Billed amount excluding RC 0001-0999 exceeding $203,746 is considered an outlier and adds an outlier payment of 59.6% of the excess amount. Includes an add-on of 100% of RC 0001-0999, 62.4"
+      },
+      {
+        "hospital": "TRISTAR SUMMIT MEDICAL CENTER",
+        "state": "MT",
+        "category": "stop_loss_to_per_diem",
+        "reason": "per_diem_vs_case_rate_confusion",
+        "detail": "The clause starts with 'Days 3+.', indicating the $2,800 listed rate is a daily rate for days 3 and beyond rather than a full stay case rate, which invalidates the delta calculation against $2,800. In addition, $430,000 in billed charges for a vaginal delivery with CC is clinically unrealistic.",
+        "clause": "Days 3+. If billable gross charges exceed threshold of $369978.00, reimbursement will be $5986 per diem instead of the contracted rate."
+      },
+      {
+        "hospital": "Trinitas Regional Medical Center",
+        "state": "NJ",
+        "category": "case_rate_plus_per_diem",
+        "reason": "formula_misinterpretation",
+        "detail": "The verbatim clause '$17824 PD if only a 1 Day Stay' is a short-stay discount that lowers payment to $17,824 for a 1-day stay, not an extra-day add-on of $17,824 per day on top of the $24,601.92 case rate.",
+        "clause": "$17824 PD if only a 1 Day Stay"
+      },
+      {
+        "hospital": "St. Rose Dominican Hospital - Siena",
+        "state": "NV",
+        "category": "tiered_per_diem",
+        "reason": "unrealistic_scenario",
+        "detail": "A 22-day stay for a vaginal delivery is clinically unrealistic (the hospital's own reported median payment of $12,542.28 reflects a typical 3-day stay), and comparing a 22-day total against a single-day $4,161 rate artificially inflates the percentage increase.",
+        "clause": "4161 Per Diem for days 1 to 16; 6632 Per Diem for days 17 to 999"
+      },
+      {
+        "hospital": "University Hospitals St. John Medical Center",
+        "state": "OH",
+        "category": "stop_loss_first_dollar",
+        "reason": "ambiguous_clause",
+        "detail": "The clause 'Reimbursed 60.1% when outlier threshold of $315,342 is exceeded' does not specify whether 60.1% applies to total billed charges (first-dollar) or only to charges exceeding $315,342, nor does it explicitly state 'of billed charges'. In addition, $380,000 in billed charges for a 12-day C-section with CC (non-MCC) is unrealistically high.",
+        "clause": "Reimbursed 60.1% when outlier threshold of $315,342 is exceeded."
+      },
+      {
+        "hospital": "Saint Alphonsus Medical Center-Ontario",
+        "state": "OR",
+        "category": "stop_loss_excess_only",
+        "reason": "ambiguous_clause",
+        "detail": "The clause contradicts itself by listing 'Fee schedule rate ($34,841.51)' and then referring to '$87,103.78' as 'the DRG reimbursement amount' rather than an outlier threshold. Furthermore, an 8-day stay with $130,000 in billed charges for a neonate who died or was transferred (MS-DRG 789) at a small rural hospital is clinically implausible.",
+        "clause": "Fee schedule rate ($34,841.51). The outlier payment amount is calculated as the billed amount minus the DRG reimbursement amount ($87,103.78) where the difference is multiplied by the percent of outlier that is reimburse"
+      },
+      {
+        "hospital": "UPMC Carlisle",
+        "state": "PA",
+        "category": "stop_loss_first_dollar",
+        "reason": "unrealistic_scenario",
+        "detail": "Simulating $310,000 in billed charges (excluding high-cost drugs and implants) over 12 days for simple pneumonia with MCC (MS-DRG 193) under a pediatric CHIP plan at a community hospital is clinically unrealistic; a patient requiring that level of intensive care would typically be on mechanical ventilation or in a higher surgical/sepsis DRG.",
+        "clause": "Claims that exceed $257,039 in total charges, excluding high cost drug and implant charges, will be reimbursed at the outlier rate of 64.40%."
+      },
+      {
+        "hospital": "Baptist Memorial Hospital-Tipton",
+        "state": "TN",
+        "category": "stop_loss_first_dollar",
+        "reason": "unrealistic_scenario",
+        "detail": "Simulating $270,000 in billed charges over 12 days ($22,500 per day) for a non-MCC cesarean section (MS-DRG 787, $4,659 base rate) at a small rural hospital is clinically unrealistic; complications severe enough to generate $270,000 in charges would trigger a transfer or a higher-acuity DRG.",
+        "clause": "Per diem of $1,513 is paid in additional to case rate after day 3. If charges exceed $228,204, rate defaults to 63% of charges."
+      },
+      {
+        "hospital": "HCA Houston Healthcare North Cypress",
+        "state": "TX",
+        "category": "stop_loss_first_dollar",
+        "reason": "unrealistic_scenario",
+        "detail": "Simulating $1,460,000 in billed charges over 18 days ($81,111 per day) for MS-DRG 792 (Prematurity Without Major Problems, $2,606 base rate) is clinically unrealistic; a newborn generating $1.46 million in charges would have major complications or extreme immaturity and be coded under a higher-acuity DRG.",
+        "clause": "If billable gross charges exceed threshold of $1231200.00, reimbursement will be 22.6% of billable gross charges instead of the contracted rate."
+      },
+      {
+        "hospital": "Holy Cross Hospital - Davis",
+        "state": "UT",
+        "category": "stop_loss_first_dollar",
+        "reason": "unrealistic_scenario",
+        "detail": "MS-DRG 063 is for an ischemic stroke without complications or comorbidities (without CC/MCC), which typically lasts about 2 days; simulating an 18-day stay with $1,180,000 in billed charges is clinically unrealistic for an uncomplicated DRG.",
+        "clause": "Reimbursed at 33% of charges when stop loss threshold of $1M is exceeded"
+      },
+      {
+        "hospital": "Valley Medical Center",
+        "state": "WA",
+        "category": "stop_loss_excess_only",
+        "reason": "ambiguous_clause",
+        "detail": "The verbatim clause contradicts itself by listing a $59,875.46 fee schedule rate while referring to the $239,553.52 outlier threshold as the DRG reimbursement amount, making the text too garbled to defend publicly.",
+        "clause": "Fee schedule rate ($59,875.46). The outlier payment amount is calculated as the adjusted billed amount minus the DRG reimbursement amount ($239,553.52) where the difference is multiplied by the percent of outlier that is"
+      }
+    ],
+    "neon_verification_spend": {
+      "tokens": {},
+      "usd": 0.0,
+      "errors": []
+    },
+    "pre_audit_universe": {
+      "total_deterministic_shock_candidates": 1402,
+      "unique_hospitals_with_deterministic_shock": 929,
+      "states_with_deterministic_shock": 45,
+      "ghost_rate_prefilter_drops": {
+        "psych_or_rehab_service": 344,
+        "cah_quaternary_ghost": 40,
+        "specialty_ob_ghost": 111,
+        "childrens_adult_ghost": 55
+      }
+    }
+  },
+  "gcp_vertex_spend": {
+    "by_model_usd": {
+      "gemini-3.8-flash": 43.8758,
+      "gemini-4-neon": 16.1844
+    },
+    "by_stage_usd": {
+      "Tier1-Flash": 29.2348,
+      "Tier2-ExactFlash": 14.641,
+      "Tier3-NeonQA": 1.3462,
+      "Stage4-NeonShockVerify": 14.8382
+    },
+    "ledger_runs": 6,
+    "total_vertex_ai_usd": 60.0602
+  }
+}
