@@ -650,52 +650,6 @@ def main() -> None:
     padding: 0 28px;
   }}
 
-  /* Header */
-  .site-header {{
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 0;
-    z-index: 40;
-  }}
-  .header-inner {{
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    min-height: 68px;
-  }}
-  .brand {{
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    color: var(--ink);
-    text-decoration: none;
-    font-size: 15px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-  }}
-  .brand:hover {{ color: var(--ink); }}
-  .brand-mark {{
-    width: 28px;
-    height: 28px;
-    flex-shrink: 0;
-  }}
-  .nav-links {{
-    display: flex;
-    align-items: center;
-    gap: 28px;
-    font-size: 15px;
-  }}
-  .nav-links a {{
-    color: var(--ink-2);
-    text-decoration: none;
-  }}
-  .nav-links a:hover {{
-    color: var(--ink);
-    text-decoration: underline;
-  }}
-
   /* Hero */
   .hero {{
     background: var(--bg-band);
@@ -1432,7 +1386,6 @@ def main() -> None:
   }}
   @media (max-width: 600px) {{
     .container {{ padding: 0 18px; }}
-    .nav-links {{ display: none; }}
     .hero {{ padding: 52px 0 48px; }}
     section {{ padding: 60px 0; }}
     .filter-row {{ grid-template-columns: 1fr; }}
@@ -1441,25 +1394,6 @@ def main() -> None:
 </style>
 </head>
 <body>
-
-<header class="site-header">
-  <div class="container header-inner">
-    <a class="brand" href="#top">
-      <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-        <rect x="1" y="1" width="26" height="26" rx="3" stroke="#241D18" stroke-width="1.5" fill="#F8F2E4"/>
-        <path d="M5 19H14V11L23 6" stroke="#C44821" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/>
-        <line x1="14" y1="5" x2="14" y2="23" stroke="#241D18" stroke-width="1" stroke-dasharray="2 2" opacity="0.5"/>
-      </svg>
-      <span>Hospital Stop-Loss Pricing</span>
-    </a>
-    <nav class="nav-links" aria-label="Page sections">
-      <a href="#how-it-works">How it works</a>
-      <a href="#lookup">Contract lookup</a>
-      <a href="#methodology">Methodology</a>
-      <a href="#download">Download data</a>
-    </nav>
-  </div>
-</header>
 
 <main id="top">
   <div class="hero">
